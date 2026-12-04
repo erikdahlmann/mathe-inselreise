@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Mathe-Inselreise</title>
+<style>
+:root {
+  --ink: #1d2a3a; --leise: #5b6b7d; --papier: #fffdf8; --meer1: #cdeaf9; --meer2: #86c6ec;
+  --blau: #1f6fb2; --blau-dunkel: #155489; --rot: #e0484d; --gruen: #3aa56b; --gelb: #f4c430; --orange: #f29b38;
+  --karte: #ffffff; --schatten: 0 10px 30px rgba(20, 50, 80, .14), 0 2px 6px rgba(20, 50, 80, .08);
+  --rund: 22px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: "Avenir Next", Avenir, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink); background: linear-gradient(180deg, var(--meer1), #e8f5fc 60%, var(--papier));
+  min-height: 100vh; -webkit-tap-highlight-color: transparent; font-size: 19px; line-height: 1.45;
+}
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.schirm { max-width: 1060px; margin: 0 auto; padding: 18px 18px 8px; }
+
+/* Knöpfe */
+.knopf {
+  border: 0; border-radius: 16px; padding: 14px 22px; font-size: 20px; font-weight: 600;
+  background: var(--blau); color: #fff; box-shadow: 0 4px 0 var(--blau-dunkel);
+  transition: transform .08s ease, box-shadow .08s ease, opacity .2s;
+  touch-action: manipulation;
+}
+.knopf:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--blau-dunkel); }
+.knopf:disabled { opacity: .35; cursor: default; transform: none; }
+.knopf.hell { background: #fff; color: var(--ink); box-shadow: 0 3px 0 #c5d3e0; }
+.knopf.haupt { background: var(--gruen); box-shadow: 0 4px 0 #237a4a; min-width: 200px; }
+.knopf.weissnicht { background: #fff; color: var(--leise); box-shadow: 0 3px 0 #c5d3e0; border: 2px solid #d5e0ea; }
+.knopfreihe { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+.knopfreihe.unten { justify-content: space-between; max-width: 900px; margin: 18px auto 10px; }
+.lehrlink { display: block; margin: 26px auto 0; background: none; border: 0; color: var(--leise); text-decoration: underline; font-size: 15px; }
+
+/* Start */
+.start { padding-top: 30px; }
+.startkarte { background: var(--karte); border-radius: 28px; box-shadow: var(--schatten); padding: 30px 34px; max-width: 760px; margin: 0 auto; text-align: center; }
+.logo { font-size: 46px; letter-spacing: 6px; }
+h1 { margin: 4px 0 8px; font-size: 40px; letter-spacing: -.5px; }
+.gross { font-size: 22px; margin: 0 0 16px; }
+.regeln { list-style: none; padding: 0; margin: 0 auto 16px; text-align: left; max-width: 620px; }
+.regeln li { display: flex; gap: 16px; align-items: center; padding: 10px 0; border-top: 1px solid #edf1f5; }
+.regeln .ic { font-size: 30px; flex: 0 0 auto; min-width: 44px; text-align: center; }
+.regeln .knopfbild { font-size: 15px; font-weight: 600; color: var(--leise); border: 2px solid #d5e0ea; border-radius: 12px; padding: 6px 10px; white-space: nowrap; }
+.zeichen { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 6px 0 4px; }
+.zeichen div { background: #f1f6fb; border-radius: 12px; padding: 6px 14px; font-size: 18px; }
+.codefeld { margin-top: 18px; text-align: center; }
+.codefeld summary { cursor: pointer; color: var(--blau); font-weight: 600; }
+.codezeile { display: flex; gap: 10px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+.codezeile input { font: inherit; font-size: 20px; letter-spacing: 2px; padding: 12px 14px; border-radius: 14px; border: 2px solid #c9d6e3; min-width: 280px; text-transform: uppercase; }
+.meldung { color: var(--rot); min-height: 1.4em; margin: 8px 0 0; font-weight: 600; }
+.feld-kuerzel { display: flex; gap: 10px; justify-content: center; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+.feld-kuerzel input { font: inherit; padding: 10px 12px; border-radius: 12px; border: 2px solid #c9d6e3; width: 140px; text-align: center; text-transform: uppercase; }
+
+/* Karte */
+.leiste { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.stand { display: flex; gap: 12px; flex-wrap: wrap; }
+.stand span { background: #fff; border-radius: 999px; padding: 8px 16px; font-weight: 700; box-shadow: 0 2px 8px rgba(20, 50, 80, .1); }
+.meer { border-radius: 28px; overflow: hidden; box-shadow: var(--schatten); background: radial-gradient(ellipse at 30% 20%, #a9dcf6, #6fb7e3 70%, #5aa6d8); }
+.meer svg { display: block; width: 100%; height: auto; }
+.insel { cursor: pointer; }
+.insel .ring { fill: none; stroke: #fff; stroke-width: 5; stroke-dasharray: 10 8; animation: drehen 6s linear infinite; transform-box: fill-box; transform-origin: center; }
+.insel:hover .sand, .insel:focus .sand { filter: brightness(1.05); }
+.insel.fertig { cursor: default; }
+@keyframes drehen { to { transform: rotate(360deg); } }
+.hinweis-karte { text-align: center; color: var(--leise); margin: 12px 0 0; font-size: 18px; }
+
+/* Aufgabe */
+.inselname { font-size: 22px; font-weight: 700; text-align: center; flex: 1; }
+.punkte { display: flex; gap: 6px; min-width: 120px; justify-content: flex-end; }
+.punkte i { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid #9db3c8; display: inline-block; }
+.punkte i.an { background: var(--blau); border-color: var(--blau); }
+.aufgabenkarte { background: var(--karte); border-radius: 28px; box-shadow: var(--schatten); padding: 26px 28px 24px; max-width: 900px; margin: 0 auto; text-align: center; animation: rein .35s ease; }
+@keyframes rein { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.frage { font-size: 25px; font-weight: 600; margin: 0 0 14px; line-height: 1.35; }
+.bildfeld:empty, .mathe:empty { display: none; }
+.bildfeld { margin: 4px auto 10px; }
+.bild { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+.bild text { font-family: inherit; }
+.bild.breit { width: 640px; }
+.bild.mittel { width: 420px; max-height: 300px; }
+.bild.klein2 { width: 220px; }
+.bild.klein { width: 150px; }
+.mathe { font-size: 40px; font-weight: 600; margin: 6px 0 16px; letter-spacing: .5px; }
+.br { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.05; margin: 0 .12em; }
+.br span:first-child { border-bottom: .07em solid currentColor; padding: 0 .12em .03em; }
+.br span:last-child { padding: .03em .12em 0; }
+.ikonen { display: inline-grid; gap: 10px; font-size: 30px; margin: 4px auto; }
+.ikonen div { display: flex; gap: 16px; align-items: center; justify-content: flex-start; background: #f5f9fc; border-radius: 14px; padding: 8px 18px; }
+.ikonen .pfeil { color: var(--leise); }
+.karten { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 6px 0; }
+.karten span { width: 70px; height: 86px; border-radius: 14px; background: #fff8e6; border: 3px solid var(--orange); display: grid; place-items: center; font-size: 36px; font-weight: 700; box-shadow: 0 3px 0 #e6c9a0; }
+
+/* Antwort: Auswahl */
+.wahl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 760px; margin: 8px auto 0; }
+.wahl.vier { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.option { background: #f5f9fc; border: 3px solid #d5e0ea; border-radius: 18px; padding: 14px 10px; font-size: 28px; font-weight: 600; min-height: 76px; display: flex; align-items: center; justify-content: center; transition: border-color .15s, background .15s, transform .1s; }
+.option:active { transform: scale(.98); }
+.option.gewaehlt { border-color: var(--blau); background: #e3f0fb; box-shadow: 0 0 0 4px rgba(31, 111, 178, .18); }
+.option .bild { max-height: 150px; }
+
+/* Antwort: Zahlenfeld */
+.eingabe { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 4px 0 14px; font-size: 32px; font-weight: 600; }
+.anzeige { min-width: 220px; min-height: 64px; border: 3px solid var(--blau); border-radius: 16px; padding: 6px 18px; font-size: 36px; display: flex; align-items: center; justify-content: center; background: #f8fbff; letter-spacing: 1px; }
+.anzeige.leer::after { content: ""; width: 3px; height: 38px; background: var(--blau); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.tasten { display: grid; grid-template-columns: repeat(4, 76px); gap: 10px; justify-content: center; }
+.taste { height: 64px; border-radius: 14px; border: 0; background: #eef3f8; font-size: 28px; font-weight: 600; box-shadow: 0 3px 0 #c9d6e3; touch-action: manipulation; }
+.taste:active { transform: translateY(2px); box-shadow: 0 1px 0 #c9d6e3; }
+.taste.weg { background: #fde8e8; box-shadow: 0 3px 0 #efc2c2; }
+.taste.leer { visibility: hidden; }
+
+/* Fenster */
+.schicht { position: fixed; inset: 0; background: rgba(15, 35, 55, .45); display: grid; place-items: center; padding: 20px; z-index: 50; animation: blende .2s ease; }
+@keyframes blende { from { opacity: 0; } }
+.fenster { background: #fff; border-radius: 28px; padding: 30px 32px; max-width: 620px; width: 100%; text-align: center; box-shadow: var(--schatten); animation: rein .3s ease; }
+.fenster h2 { margin: 0 0 8px; font-size: 30px; }
+.sterne { font-size: 54px; letter-spacing: 6px; margin: 6px 0; }
+.sterne .aus { opacity: .22; }
+.sterne span { display: inline-block; animation: hupf .5s ease backwards; }
+.sterne span:nth-child(2) { animation-delay: .15s; } .sterne span:nth-child(3) { animation-delay: .3s; }
+@keyframes hupf { from { transform: scale(.2); opacity: 0; } 70% { transform: scale(1.2); } }
+.code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: clamp(17px, 3.6vw, 25px); white-space: nowrap; font-weight: 700; letter-spacing: 2px; background: #fff8e6; border: 3px dashed var(--orange); border-radius: 16px; padding: 14px 10px; margin: 14px 0; overflow-x: auto; }
+
+/* Lehrkraft */
+.lehr { max-width: 1000px; }
+.lehrkopf { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.lehrkopf .codezeile { margin: 0; }
+#bericht { background: #fff; border-radius: 22px; box-shadow: var(--schatten); padding: 28px 32px; margin-top: 14px; font-size: 16px; }
+#bericht:empty { display: none; }
+#bericht h1 { font-size: 28px; margin: 0 0 4px; }
+#bericht h2 { font-size: 20px; margin: 26px 0 8px; border-bottom: 2px solid #e6edf4; padding-bottom: 4px; }
+#bericht .meta { color: var(--leise); margin: 0 0 14px; }
+#bericht .einschaetzung { background: #f3f8fc; border-radius: 14px; padding: 14px 18px; }
+#bericht .einschaetzung p { margin: 6px 0; }
+#bericht table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+#bericht th, #bericht td { text-align: left; vertical-align: top; padding: 7px 8px; border-bottom: 1px solid #e6edf4; }
+#bericht th { font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: var(--leise); }
+#bericht td.aufg { font-size: 14px; color: #344556; }
+#bericht td.aufg div { margin: 1px 0; }
+#bericht ol, #bericht ul { margin: 6px 0; padding-left: 22px; }
+#bericht li { margin: 4px 0; }
+.ampel { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; white-space: nowrap; }
+.ampel::before { content: ""; width: 13px; height: 13px; border-radius: 50%; background: var(--c); flex: 0 0 auto; }
+.klein-leise { color: var(--leise); font-size: 14px; }
+.ok { color: var(--gruen); font-weight: 700; } .nein { color: var(--rot); font-weight: 700; } .weissn { color: #8a6d00; font-weight: 700; }
+
+@media (max-width: 760px) {
+  body { font-size: 17px; }
+  .schirm { padding: 12px 10px 6px; }
+  .startkarte, .aufgabenkarte { padding: 20px 16px; }
+  .wahl.vier { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tasten { grid-template-columns: repeat(4, 64px); }
+  .frage { font-size: 21px; } .mathe { font-size: 32px; }
+  .knopf.haupt { min-width: 140px; }
+  .inselname { font-size: 18px; } .punkte { min-width: 0; }
+}
+@media print {
+  body { background: #fff; font-size: 12px; }
+  .keindruck, .lehrlink, #start, #karte, #aufgabe, .schicht { display: none !important; }
+  .schirm { padding: 0; max-width: none; }
+  #bericht { box-shadow: none; padding: 0; margin: 0; font-size: 11.5px; }
+  #bericht h2 { break-after: avoid; }
+  #bericht tr { break-inside: avoid; }
+  .ampel::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+</style>
+</head>
+<body>
+
+<main id="start" class="schirm start">
+  <div class="startkarte">
+    <div class="logo">🏝️⛵🏝️</div>
+    <h1>Mathe-Inselreise</h1>
+    <p class="gross">Du reist zu 21 Inseln.<br>Auf jeder Insel gibt es 2 oder 3 Aufgaben.</p>
+    <ul class="regeln">
+      <li><span class="ic">😊</span><span>Es gibt <b>keine Noten</b>. Wir wollen sehen, was du schon kannst.</span></li>
+      <li><span class="ic knopfbild">🤷 Kenne ich nicht</span><span>Du weißt es nicht? Dann drücke diesen Knopf. Das ist in Ordnung.</span></li>
+      <li><span class="ic">⏸️</span><span>Du kannst Pause machen. Du bekommst einen <b>Code</b>. Mit dem Code geht es später weiter.</span></li>
+    </ul>
+    <div class="zeichen">
+      <div><b>·</b> = mal (×)</div>
+      <div><b>:</b> = geteilt (÷)</div>
+      <div><b>3,5</b> = 3.5</div>
+    </div>
+    <div id="startKnoepfe" class="knopfreihe"></div>
+    <details class="codefeld" id="codeBox">
+      <summary>Ich habe einen Code</summary>
+      <div class="codezeile">
+        <input id="codeEingabe" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="1ABC-DEFG-…">
+        <button class="knopf" id="codeLos">Weiter</button>
+      </div>
+      <p class="meldung" id="codeMeldung"></p>
+    </details>
+  </div>
+  <button class="lehrlink" data-lehrkraft>Für Lehrkräfte</button>
+</main>
+
+<main id="karte" class="schirm" hidden>
+  <header class="leiste">
+    <div class="stand"><span id="standInseln"></span><span id="standSterne"></span></div>
+    <button class="knopf hell" id="pauseKnopf">⏸️ Pause / Code</button>
+  </header>
+  <div class="meer" id="meer"></div>
+  <p class="hinweis-karte" id="kartenHinweis">Tippe auf eine Insel.</p>
+  <button class="lehrlink" data-lehrkraft>Für Lehrkräfte</button>
+</main>
+
+<main id="aufgabe" class="schirm" hidden>
+  <header class="leiste">
+    <button class="knopf hell" id="zurKarte">🗺️ Karte</button>
+    <div class="inselname" id="inselName"></div>
+    <div class="punkte" id="schritte"></div>
+  </header>
+  <section class="aufgabenkarte" id="aufgabenKarte">
+    <p class="frage" id="frage"></p>
+    <div class="bildfeld" id="bildfeld"></div>
+    <div class="mathe" id="mathe"></div>
+    <div id="antwortFeld"></div>
+  </section>
+  <div class="knopfreihe unten">
+    <button class="knopf weissnicht" id="weissNicht">🤷 Kenne ich nicht</button>
+    <button class="knopf haupt" id="weiter" disabled>Weiter ➜</button>
+  </div>
+</main>
+
+<main id="lehrkraft" class="schirm lehr" hidden>
+  <div class="lehrkopf keindruck">
+    <button class="knopf hell" id="lehrZurueck">← Zurück</button>
+    <div class="codezeile">
+      <input id="lehrCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code eingeben">
+      <button class="knopf" id="lehrAuswerten">Code auswerten</button>
+    </div>
+    <button class="knopf" id="lehrDrucken">Drucken / PDF</button>
+  </div>
+  <p class="meldung keindruck" id="lehrMeldung"></p>
+  <div id="bericht"></div>
+</main>
+
+<div class="schicht" id="schicht" hidden>
+  <div class="fenster" id="fenster"></div>
+</div>
+
+<script>
+/* Bilder für die Aufgaben: jede Funktion gibt SVG- oder HTML-Text zurück. */
+var Bild = (function () {
+  var INK = '#1d2a3a', ROT = '#e0484d', BLAU = '#2f7fd0', GRUEN = '#3aa56b',
+      GELB = '#f4c430', HELL = '#e3ecf5', FUELL = '#9fd0f5', ORANGE = '#f29b38';
+
+  function svg(w, h, inner, cls) {
+    return '<svg class="bild ' + (cls || '') + '" viewBox="0 0 ' + w + ' ' + h +
+      '" xmlns="http://www.w3.org/2000/svg">' + inner + '</svg>';
+  }
+  function t(x, y, s, o) {
+    o = o || {};
+    return '<text x="' + x + '" y="' + y + '" font-size="' + (o.s || 20) + '" text-anchor="' + (o.a || 'middle') +
+      '" dominant-baseline="central" fill="' + (o.c || INK) + '"' + (o.w ? ' font-weight="' + o.w + '"' : '') + '>' + s + '</text>';
+  }
+  function l(x1, y1, x2, y2, o) {
+    o = o || {};
+    return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (o.c || INK) +
+      '" stroke-width="' + (o.w || 2) + '"' + (o.d ? ' stroke-dasharray="' + o.d + '"' : '') + ' stroke-linecap="round"/>';
+  }
+  function rect(x, y, w, h, o) {
+    o = o || {};
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + (o.f || 'none') +
+      '" stroke="' + (o.c || INK) + '" stroke-width="' + (o.w == null ? 2 : o.w) + '"' + (o.r ? ' rx="' + o.r + '"' : '') +
+      (o.d ? ' stroke-dasharray="' + o.d + '"' : '') + '/>';
+  }
+  function poly(pts, o) {
+    o = o || {};
+    return '<polygon points="' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') +
+      '" fill="' + (o.f || 'none') + '" stroke="' + (o.c || INK) + '" stroke-width="' + (o.w == null ? 2 : o.w) +
+      '" stroke-linejoin="round"' + (o.d ? ' stroke-dasharray="' + o.d + '"' : '') + '/>';
+  }
+  function kreis(x, y, r, o) {
+    o = o || {};
+    return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + (o.f || 'none') + '" stroke="' + (o.c || INK) +
+      '" stroke-width="' + (o.w == null ? 2 : o.w) + '"' + (o.d ? ' stroke-dasharray="' + o.d + '"' : '') + '/>';
+  }
+  /* Bogen um (cx,cy), Winkel in Grad, mathematisch (gegen den Uhrzeigersinn, y nach oben) */
+  function bogenPunkte(cx, cy, R, a1, a2) {
+    while (a2 < a1) a2 += 360;
+    var pts = [], n = Math.max(8, Math.round((a2 - a1) / 4));
+    for (var i = 0; i <= n; i++) {
+      var a = (a1 + (a2 - a1) * i / n) * Math.PI / 180;
+      pts.push([cx + R * Math.cos(a), cy - R * Math.sin(a)]);
+    }
+    return pts;
+  }
+  function bogen(cx, cy, R, a1, a2, o) {
+    o = o || {};
+    var p = bogenPunkte(cx, cy, R, a1, a2);
+    var d = 'M' + p.map(function (q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' L');
+    var keil = o.f ? '<path d="M' + cx + ' ' + cy + ' L' + d.slice(1) + ' Z" fill="' + o.f + '" stroke="none"/>' : '';
+    return keil + '<path d="' + d + '" fill="none" stroke="' + (o.c || INK) + '" stroke-width="' + (o.w || 2.5) + '"/>';
+  }
+  function richtung(P, Q) { return Math.atan2(-(Q[1] - P[1]), Q[0] - P[0]) * 180 / Math.PI; }
+  /* Innenwinkel an P zwischen den Strecken PQ1 und PQ2 */
+  function innen(P, Q1, Q2) {
+    var a1 = richtung(P, Q1), a2 = richtung(P, Q2);
+    var d = ((a2 - a1) % 360 + 360) % 360;
+    return d <= 180 ? [a1, a1 + d] : [a2, a2 + (360 - d)];
+  }
+
+  function de(v) {
+    var neg = v < 0; v = Math.abs(v);
+    var p = String(Math.round(v * 1e6) / 1e6).split('.');
+    var i = p[0].length > 4 ? p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : p[0];
+    return (neg ? '−' : '') + i + (p[1] ? ',' + p[1] : '');
+  }
+
+  var B = {};
+  B.de = de;
+
+  B.stellenwert = function (kopf, werte) {
+    var w = 84, h = 56, n = kopf.length, s = '';
+    for (var i = 0; i < n; i++) {
+      s += rect(10 + i * w, 10, w, h, { f: HELL }) + t(10 + i * w + w / 2, 10 + h / 2, kopf[i], { w: 700, s: 24 });
+      s += rect(10 + i * w, 10 + h, w, h, { f: '#fff' }) + t(10 + i * w + w / 2, 10 + h * 1.5, werte[i], { s: 32 });
+    }
+    return svg(n * w + 20, 2 * h + 20, s, 'mittel');
+  };
+
+  B.zahlenstrahl = function (o) {
+    var W = 660, x0 = 40, x1 = 620, y = 70, s = '';
+    var X = function (v) { return x0 + (v - o.min) / (o.max - o.min) * (x1 - x0); };
+    s += l(x0 - 15, y, x1 + 22, y, { w: 3 }) + poly([[x1 + 26, y], [x1 + 14, y - 7], [x1 + 14, y + 7]], { f: INK, w: 1 });
+    var n = Math.round((o.max - o.min) / o.klein);
+    var proGross = Math.round(o.gross / o.klein);
+    for (var i = 0; i <= n; i++) {
+      var v = o.min + i * o.klein, gr = i % proGross === 0;
+      s += l(X(v), y - (gr ? 14 : 8), X(v), y + (gr ? 14 : 8), { w: gr ? 3 : 2 });
+    }
+    (o.labels || []).forEach(function (v) { s += t(X(v), y + 34, de(v), { s: 22 }); });
+    if (o.pfeil != null) {
+      var px = X(o.pfeil);
+      s += l(px, 10, px, y - 20, { c: ROT, w: 4 }) + poly([[px, y - 14], [px - 9, y - 28], [px + 9, y - 28]], { f: ROT, c: ROT, w: 1 });
+    }
+    return svg(W, 120, s, 'breit');
+  };
+
+  B.rechteck = function (o) {
+    var sc = Math.min(380 / o.b, 210 / o.h), w = o.b * sc, h = o.h * sc, x = 70, y = 30, s = '';
+    if (o.raster) {
+      s += rect(x, y, w, h, { f: FUELL, w: 0 });
+      for (var i = 0; i <= o.b; i++) s += l(x + i * sc, y, x + i * sc, y + h, { c: '#5a7896', w: 1.5 });
+      for (var j = 0; j <= o.h; j++) s += l(x, y + j * sc, x + w, y + j * sc, { c: '#5a7896', w: 1.5 });
+      s += rect(x, y, w, h, { w: 3 });
+    } else if (o.modus === 'U') {
+      s += rect(x, y, w, h, { f: '#fff', c: ROT, w: 6 });
+      s += t(x + w / 2, y + h / 2, 'U = ?', { c: ROT, s: 30, w: 700 });
+    } else {
+      s += rect(x, y, w, h, { f: FUELL, w: 3 });
+      s += t(x + w / 2, y + h / 2, 'A = ?', { s: 30, w: 700 });
+    }
+    if (o.lb) s += t(x + w / 2, y + h + 26, o.lb, { s: 22 });
+    if (o.lh) s += t(x - 12, y + h / 2, o.lh, { s: 22, a: 'end' });
+    return svg(x + w + 40, y + h + 50, s, 'mittel');
+  };
+
+  B.lform = function () {
+    var u = 34, x = 80, y = 40, P = function (a, b) { return [x + a * u, y + b * u]; };
+    var pts = [P(0, 0), P(6, 0), P(6, 3), P(10, 3), P(10, 6), P(0, 6)];
+    var s = poly(pts, { f: FUELL, w: 3 });
+    s += t(x + 3 * u, y + 3.5 * u, 'A = ?', { s: 30, w: 700 });
+    s += t(x + 3 * u, y - 16, '6 cm', { s: 20 });
+    s += t(x + 6 * u + 8, y + 1.5 * u, '3 cm', { s: 20, a: 'start' });
+    s += t(x + 8 * u, y + 3 * u - 16, '4 cm', { s: 20 });
+    s += t(x + 10 * u + 8, y + 4.5 * u, '3 cm', { s: 20, a: 'start' });
+    s += t(x + 5 * u, y + 6 * u + 22, '10 cm', { s: 20 });
+    s += t(x - 10, y + 3 * u, '6 cm', { s: 20, a: 'end' });
+    return svg(x + 10 * u + 80, y + 6 * u + 50, s, 'mittel');
+  };
+
+  function schraeg(s0, dx, dy, ox, oy) {
+    return function (x, y, z) { return [ox + x * s0 + y * dx, oy - z * s0 - y * dy]; };
+  }
+
+  B.wuerfelblock = function (nx, ny, nz) {
+    var s0 = 52, dx = 20, dy = 20, m = 14;
+    var W = nx * s0 + ny * dx + 2 * m, H = nz * s0 + ny * dy + 2 * m;
+    var p = schraeg(s0, dx, dy, m, m + ny * dy + nz * s0), s = '';
+    for (var y = ny - 1; y >= 0; y--) for (var z = 0; z < nz; z++) for (var x = 0; x < nx; x++) {
+      s += poly([p(x, y, z), p(x + 1, y, z), p(x + 1, y, z + 1), p(x, y, z + 1)], { f: '#9fd0f5' });
+      s += poly([p(x, y, z + 1), p(x + 1, y, z + 1), p(x + 1, y + 1, z + 1), p(x, y + 1, z + 1)], { f: '#d4ebfb' });
+      s += poly([p(x + 1, y, z), p(x + 1, y + 1, z), p(x + 1, y + 1, z + 1), p(x + 1, y, z + 1)], { f: '#6fb3e8' });
+    }
+    return svg(W, H, s, 'mittel');
+  };
+
+  B.quader = function (a, b, c, la, lb, lc, extra) {
+    var k = Math.min(260 / (a + 0.5 * b), 200 / (c + 0.5 * b)), s0 = k, d = 0.5 * b * k * 0.71;
+    var ox = 70, oy = 30 + c * k + d;
+    var p = function (x, y, z) { return [ox + x * s0 + (y / b) * d, oy - z * s0 - (y / b) * d]; };
+    var s = '';
+    s += poly([p(0, 0, 0), p(a, 0, 0), p(a, 0, c), p(0, 0, c)], { f: '#bfe0f8', w: 3 });
+    s += poly([p(0, 0, c), p(a, 0, c), p(a, b, c), p(0, b, c)], { f: '#e1f0fc', w: 3 });
+    s += poly([p(a, 0, 0), p(a, b, 0), p(a, b, c), p(a, 0, c)], { f: '#8ec6f0', w: 3 });
+    var h = p(0, b, 0);
+    [p(a, b, 0), p(0, b, c), p(0, 0, 0)].forEach(function (q) { s += l(h[0], h[1], q[0], q[1], { d: '6 6', w: 2, c: '#55708c' }); });
+    var m1 = p(a / 2, 0, 0), m2 = p(0, 0, c / 2), m3 = p(a, b / 2, 0);
+    s += t(m1[0], m1[1] + 22, la, { s: 21 });
+    s += t(m2[0] - 12, m2[1], lc, { s: 21, a: 'end' });
+    s += t(m3[0] + 14, m3[1] + 8, lb, { s: 21, a: 'start' });
+    if (extra) { var mm = p(a / 2, 0, c / 2); s += t(mm[0], mm[1], extra, { s: 28, w: 700 }); }
+    return svg(ox + a * s0 + d + 110, oy + 50, s, 'mittel');
+  };
+
+  B.netz = function (zellen) {
+    var u = 34, maxc = 0, maxr = 0, s = '';
+    zellen.forEach(function (z) { maxc = Math.max(maxc, z[0]); maxr = Math.max(maxr, z[1]); });
+    zellen.forEach(function (z) { s += rect(6 + z[0] * u, 6 + z[1] * u, u, u, { f: '#bfe0f8', w: 2.5 }); });
+    return svg((maxc + 1) * u + 12, (maxr + 1) * u + 12, s, 'klein');
+  };
+
+  B.koord = function (o) {
+    var u = 36, m = 30, W = (o.x1 - o.x0) * u + 2 * m, H = (o.y1 - o.y0) * u + 2 * m, s = '';
+    var X = function (x) { return m + (x - o.x0) * u; }, Y = function (y) { return m + (o.y1 - y) * u; };
+    for (var x = o.x0; x <= o.x1; x++) s += l(X(x), Y(o.y0), X(x), Y(o.y1), { c: '#c9d6e3', w: 1 });
+    for (var y = o.y0; y <= o.y1; y++) s += l(X(o.x0), Y(y), X(o.x1), Y(y), { c: '#c9d6e3', w: 1 });
+    var cx = o.achse === 'y' ? ROT : INK, cy = o.achse === 'x' ? ROT : INK;
+    s += l(X(o.x0), Y(0), X(o.x1) + 12, Y(0), { w: o.achse === 'x' ? 5 : 2.5, c: cy });
+    s += l(X(0), Y(o.y0), X(0), Y(o.y1) - 12, { w: o.achse === 'y' ? 5 : 2.5, c: cx });
+    s += t(X(o.x1) + 16, Y(0) - 14, 'x', { s: 18, w: 700 }) + t(X(0) + 16, Y(o.y1) - 12, 'y', { s: 18, w: 700 });
+    for (x = o.x0; x <= o.x1; x++) if (x !== 0) s += l(X(x), Y(0) - 4, X(x), Y(0) + 4) + t(X(x), Y(0) + 15, x < 0 ? '−' + (-x) : x, { s: 14 });
+    for (y = o.y0; y <= o.y1; y++) if (y !== 0) s += l(X(0) - 4, Y(y), X(0) + 4, Y(y)) + t(X(0) - 12, Y(y), y < 0 ? '−' + (-y) : y, { s: 14, a: 'end' });
+    s += t(X(0) - 9, Y(0) + 14, '0', { s: 14 });
+    (o.punkte || []).forEach(function (p) {
+      s += kreis(X(p.x), Y(p.y), 7, { f: p.c || BLAU, c: '#fff', w: 2 }) + t(X(p.x) + 14, Y(p.y) - 14, p.t, { s: 22, w: 700, c: p.c || BLAU, a: 'start' });
+    });
+    return svg(W, H, s, 'mittel');
+  };
+
+  B.gitter = function (o) {
+    var u = 30, s = '';
+    for (var c = 0; c < o.w; c++) for (var r = 0; r < o.h; r++) s += rect(6 + c * u, 6 + r * u, u, u, { c: '#c9d6e3', w: 1 });
+    (o.a || []).forEach(function (z) { s += rect(6 + z[0] * u, 6 + z[1] * u, u, u, { f: BLAU, c: '#fff', w: 1 }); });
+    (o.b || []).forEach(function (z) { s += rect(6 + z[0] * u, 6 + z[1] * u, u, u, { f: ORANGE, c: '#fff', w: 1 }); });
+    s += l(6 + o.achse * u, 0, 6 + o.achse * u, o.h * u + 12, { c: ROT, w: 4, d: '10 6' });
+    return svg(o.w * u + 12, o.h * u + 12, s, o.klein ? 'klein' : 'mittel');
+  };
+
+  B.kreisbruch = function (n, k) {
+    var cx = 110, cy = 110, R = 95, s = '';
+    for (var i = 0; i < n; i++) {
+      var a1 = 90 - i * 360 / n, a2 = 90 - (i + 1) * 360 / n;
+      var p1 = [cx + R * Math.cos(a1 * Math.PI / 180), cy - R * Math.sin(a1 * Math.PI / 180)];
+      var p2 = [cx + R * Math.cos(a2 * Math.PI / 180), cy - R * Math.sin(a2 * Math.PI / 180)];
+      s += '<path d="M' + cx + ' ' + cy + ' L' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + ' A' + R + ' ' + R + ' 0 0 1 ' +
+        p2[0].toFixed(1) + ' ' + p2[1].toFixed(1) + ' Z" fill="' + (i < k ? ORANGE : '#fff') + '" stroke="' + INK + '" stroke-width="2.5"/>';
+    }
+    return svg(220, 220, s, 'klein2');
+  };
+
+  B.winkel = function (deg, o) {
+    o = o || {};
+    var cx = 140, cy = 115, R = 105, s = '';
+    var a0 = o.start || 0;
+    s += bogen(cx, cy, 38, a0, a0 + deg, { f: 'rgba(47,127,208,.18)', c: BLAU });
+    var e1 = [cx + R * Math.cos(a0 * Math.PI / 180), cy - R * Math.sin(a0 * Math.PI / 180)];
+    var e2 = [cx + R * Math.cos((a0 + deg) * Math.PI / 180), cy - R * Math.sin((a0 + deg) * Math.PI / 180)];
+    s += l(cx, cy, e1[0], e1[1], { w: 4 }) + l(cx, cy, e2[0], e2[1], { w: 4 }) + kreis(cx, cy, 4, { f: INK });
+    if (o.frage) {
+      var m = (a0 + deg / 2) * Math.PI / 180;
+      s += t(cx + 62 * Math.cos(m), cy - 62 * Math.sin(m), '?', { s: 28, w: 700, c: ROT });
+    }
+    return svg(280, 230, s, o.klein ? 'klein' : 'mittel');
+  };
+
+  B.kreisr = function () {
+    var cx = 150, cy = 130, R = 95, s = '';
+    s += kreis(cx, cy, R, { w: 3, f: '#f3f8fd' }) + kreis(cx, cy, 4, { f: INK });
+    s += l(cx - R, cy + 0, cx + R, cy, { c: ROT, w: 3, d: '8 6' });
+    s += l(cx, cy, cx + R * Math.cos(1.1), cy - R * Math.sin(1.1), { c: BLAU, w: 4 });
+    s += t(cx + 54, cy - 100, 'r = 3 cm', { s: 20, c: BLAU, w: 700, a: 'start' });
+    s += t(cx, cy + 22, 'd = ?', { s: 22, c: ROT, w: 700 });
+    return svg(300, 250, s, 'mittel');
+  };
+
+  B.balken = function (daten, schritt, max) {
+    var x0 = 60, y0 = 250, Hh = 220, bw = 60, gap = 34, s = '';
+    var Y = function (v) { return y0 - v / max * Hh; };
+    for (var v = 0; v <= max; v += 1) {
+      var gross = v % schritt === 0;
+      s += l(x0, Y(v), x0 + daten.length * (bw + gap) + 10, Y(v), { c: gross ? '#b9c8d8' : '#e6edf4', w: 1 });
+      if (gross) s += t(x0 - 12, Y(v), v, { s: 16, a: 'end' });
+    }
+    s += l(x0, y0, x0, Y(max) - 10, { w: 2.5 }) + l(x0, y0, x0 + daten.length * (bw + gap) + 14, y0, { w: 2.5 });
+    daten.forEach(function (d, i) {
+      var x = x0 + gap / 2 + i * (bw + gap);
+      s += rect(x, Y(d[1]), bw, y0 - Y(d[1]), { f: FUELL, w: 2 });
+      s += t(x + bw / 2, y0 + 26, d[0], { s: 30 });
+    });
+    return svg(x0 + daten.length * (bw + gap) + 40, y0 + 50, s, 'mittel');
+  };
+
+  B.personen = function (n, k) {
+    var s = '', sp = 5;
+    for (var i = 0; i < n; i++) {
+      var x = 30 + (i % sp) * 56, y = 26 + Math.floor(i / sp) * 62, c = i < k ? ORANGE : '#b6c6d6';
+      s += kreis(x, y, 10, { f: c, c: c }) + '<path d="M' + (x - 16) + ' ' + (y + 38) + ' Q' + x + ' ' + (y + 4) + ' ' + (x + 16) + ' ' + (y + 38) + ' Z" fill="' + c + '"/>';
+    }
+    return svg(sp * 56 + 6, Math.ceil(n / sp) * 62 + 10, s, 'mittel');
+  };
+
+  B.hundert = function (k) {
+    var u = 24, s = '';
+    for (var i = 0; i < 100; i++) s += rect(6 + (i % 10) * u, 6 + Math.floor(i / 10) * u, u, u, { f: i < k ? ORANGE : '#fff', c: '#8aa0b6', w: 1.2 });
+    s += rect(6, 6, 10 * u, 10 * u, { w: 2.5 });
+    return svg(10 * u + 12, 10 * u + 12, s, 'klein2');
+  };
+
+  /* Dreieck mit Innenwinkeln a (bei A) und b (bei B); Texte la, lb, lc */
+  B.dreieck = function (a, b, la, lb, lc) {
+    var c = 180 - a - b, AB = 300;
+    var AC = AB * Math.sin(b * Math.PI / 180) / Math.sin(c * Math.PI / 180);
+    var A = [40, 0], Bp = [40 + AB, 0], C = [40 + AC * Math.cos(a * Math.PI / 180), -AC * Math.sin(a * Math.PI / 180)];
+    var off = -C[1] + 40; A[1] += off; Bp[1] += off; C[1] += off;
+    var s = poly([A, Bp, C], { f: '#eef6fd', w: 3 });
+    [[A, Bp, C, la], [Bp, C, A, lb], [C, A, Bp, lc]].forEach(function (q) {
+      var w = innen(q[0], q[1], q[2]), rot = q[3] === '?';
+      s += bogen(q[0][0], q[0][1], 30, w[0], w[1], { c: rot ? ROT : BLAU, f: rot ? 'rgba(224,72,77,.15)' : 'rgba(47,127,208,.15)' });
+      var m = (w[0] + w[1]) / 2 * Math.PI / 180;
+      s += t(q[0][0] + 56 * Math.cos(m), q[0][1] - 56 * Math.sin(m), q[3], { s: 21, w: 700, c: rot ? ROT : BLAU });
+    });
+    return svg(AB + 80, off + 40, s, 'mittel');
+  };
+
+  /* Zwei Geraden schneiden sich; marken: [{feld:0..3, txt, rot}] */
+  B.kreuz = function (deg, marken) {
+    var cx = 170, cy = 125, R = 140, g1 = 12, g2 = 12 + deg, s = '';
+    var grenzen = [g1, g2, g1 + 180, g2 + 180, g1 + 360];
+    marken.forEach(function (mk) {
+      var a1 = grenzen[mk.feld], a2 = grenzen[mk.feld + 1], c = mk.rot ? ROT : BLAU;
+      s += bogen(cx, cy, 36, a1, a2, { c: c, f: mk.rot ? 'rgba(224,72,77,.15)' : 'rgba(47,127,208,.15)' });
+      var m = (a1 + a2) / 2 * Math.PI / 180;
+      s += t(cx + 64 * Math.cos(m), cy - 64 * Math.sin(m), mk.txt, { s: 21, w: 700, c: c });
+    });
+    [g1, g2].forEach(function (g) {
+      var r = g * Math.PI / 180;
+      s += l(cx - R * Math.cos(r), cy + R * Math.sin(r), cx + R * Math.cos(r), cy - R * Math.sin(r), { w: 3.5 });
+    });
+    return svg(340, 250, s, 'mittel');
+  };
+
+  B.gleichschenklig = function () {
+    var A = [40, 270], Bp = [220, 270], C = [130, 270 - 90 / Math.tan(20 * Math.PI / 180)];
+    var off = -C[1] + 30; A[1] += off; Bp[1] += off; C[1] += off;
+    var s = poly([A, Bp, C], { f: '#eef6fd', w: 3 });
+    [[A, C], [Bp, C]].forEach(function (q) {
+      var mx = (q[0][0] + q[1][0]) / 2, my = (q[0][1] + q[1][1]) / 2;
+      var dx = q[1][0] - q[0][0], dy = q[1][1] - q[0][1], len = Math.sqrt(dx * dx + dy * dy);
+      var nx = -dy / len * 10, ny = dx / len * 10;
+      s += l(mx - nx, my - ny, mx + nx, my + ny, { w: 3 });
+    });
+    var wc = innen(C, A, Bp), wa = innen(A, Bp, C);
+    s += bogen(C[0], C[1], 34, wc[0], wc[1], { c: BLAU, f: 'rgba(47,127,208,.15)' }) + t(C[0], C[1] + 58, '40°', { s: 20, w: 700, c: BLAU });
+    s += bogen(A[0], A[1], 30, wa[0], wa[1], { c: ROT, f: 'rgba(224,72,77,.15)' });
+    var m = (wa[0] + wa[1]) / 2 * Math.PI / 180;
+    s += t(A[0] + 54 * Math.cos(m), A[1] - 54 * Math.sin(m), '?', { s: 24, w: 700, c: ROT });
+    return svg(270, off + 300, s, 'mittel');
+  };
+
+  B.wuerfel = function (nicht) {
+    var s = rect(20, 20, 140, 140, { f: '#fff', w: 4, r: 22 });
+    [[55, 50], [125, 50], [55, 90], [125, 90], [55, 130], [125, 130]].forEach(function (p) { s += kreis(p[0], p[1], 11, { f: INK, w: 0 }); });
+    if (nicht) s += kreis(90, 90, 82, { c: ROT, w: 8 }) + l(32, 148, 148, 32, { c: ROT, w: 8 });
+    return svg(180, 180, s, 'klein2');
+  };
+
+  B.urne = function (farben) {
+    var s = '<path d="M40 40 L40 200 Q40 230 70 230 L210 230 Q240 230 240 200 L240 40" fill="#f3f8fd" stroke="' + INK + '" stroke-width="4"/>';
+    var i = 0;
+    farben.forEach(function (f) {
+      for (var j = 0; j < f[1]; j++, i++) {
+        var x = 75 + (i % 4) * 44 + (Math.floor(i / 4) % 2) * 22, y = 205 - Math.floor(i / 4) * 40;
+        s += kreis(x, y, 18, { f: f[0], c: INK, w: 2 });
+      }
+    });
+    return svg(280, 250, s, 'klein2');
+  };
+
+  B.rad = function (farben) {
+    var cx = 120, cy = 135, R = 100, n = farben.length, s = '';
+    farben.forEach(function (f, i) {
+      var a1 = 90 - i * 360 / n, a2 = 90 - (i + 1) * 360 / n;
+      var p1 = [cx + R * Math.cos(a1 * Math.PI / 180), cy - R * Math.sin(a1 * Math.PI / 180)];
+      var p2 = [cx + R * Math.cos(a2 * Math.PI / 180), cy - R * Math.sin(a2 * Math.PI / 180)];
+      s += '<path d="M' + cx + ' ' + cy + ' L' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + ' A' + R + ' ' + R + ' 0 0 1 ' +
+        p2[0].toFixed(1) + ' ' + p2[1].toFixed(1) + ' Z" fill="' + f + '" stroke="' + INK + '" stroke-width="3"/>';
+    });
+    s += poly([[cx, cy - R + 18], [cx - 14, cy - R - 16], [cx + 14, cy - R - 16]], { f: INK });
+    s += kreis(cx, cy, 8, { f: INK });
+    return svg(240, 250, s, 'klein2');
+  };
+
+  B.graph = function (typ) {
+    var s = '', x0 = 22, y0 = 128, W = 120;
+    s += l(x0, y0, x0 + W, y0, { w: 2 }) + l(x0, y0, x0, 10, { w: 2 });
+    var pts = [];
+    for (var i = 0; i <= 40; i++) {
+      var x = i / 40, y;
+      if (typ === 'ursprung') y = 0.85 * x;
+      if (typ === 'versetzt') y = 0.3 + 0.6 * x;
+      if (typ === 'kurve') y = 0.95 * x * x;
+      if (typ === 'hyperbel') { x = 0.12 + i / 40 * 0.88; y = 0.11 / x; }
+      pts.push((x0 + x * W).toFixed(1) + ',' + (y0 - y * 110).toFixed(1));
+    }
+    s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + BLAU + '" stroke-width="4" stroke-linecap="round"/>';
+    return svg(150, 140, s, 'klein');
+  };
+
+  B.preis = function () {
+    var s = '';
+    function schild(x, txt, c) {
+      return poly([[x, 40], [x + 110, 40], [x + 130, 75], [x + 110, 110], [x, 110]], { f: '#fff8e6', c: c, w: 3 }) +
+        kreis(x + 112, 75, 6, { c: c, w: 2 }) + t(x + 52, 75, txt, { s: 26, w: 700, c: c });
+    }
+    s += schild(10, '? €', ROT) + t(205, 50, '−20 %', { s: 22, w: 700 }) + l(165, 75, 240, 75, { w: 3 }) +
+      poly([[250, 75], [236, 67], [236, 83]], { f: INK }) + schild(262, '48 €', INK);
+    return svg(410, 130, s, 'breit');
+  };
+
+  B.geld = function (txt) {
+    var s = rect(10, 20, 380, 60, { f: '#d9f0dd', c: GRUEN, w: 3, r: 10 }) + t(200, 50, txt, { s: 28, w: 700, c: '#1f6b3d' });
+    return svg(400, 100, s, 'breit');
+  };
+
+  B.ikonen = function (zeilen) {
+    return '<div class="ikonen">' + zeilen.map(function (z) {
+      return '<div><span class="ik">' + z[0] + '</span><span class="pfeil">→</span><b>' + z[1] + '</b></div>';
+    }).join('') + '</div>';
+  };
+
+  B.karten = function (zahlen) {
+    return '<div class="karten">' + zahlen.map(function (z) { return '<span>' + z + '</span>'; }).join('') + '</div>';
+  };
+
+  return B;
+})();
+
+/* Aufgaben der Mathe-Inselreise.
+   Jede Insel (= Thema aus dem SiLP) hat vier Aufgaben:
+   l1 leicht, l2a mittel, l2b mittel (zweiter Versuch), l3 schwer.
+   Ablauf: l2a; richtig -> l3; sonst -> l1; l1 richtig -> l2b.
+   Typ "zahl": Eingabe über das Zahlenfeld. fehler = [[Wert, Fehler-Kennung], ...]
+   Typ "wahl": Antwort antippen. f = Fehler-Kennung der falschen Antwort.
+   {3/8} im Text wird als Bruch gesetzt. probe = Rechnung zum Nachprüfen (Test). */
+
+function Z(frage, math, loesung, fehler, extra) {
+  var o = { typ: 'zahl', frage: frage, math: math, loesung: loesung, fehler: fehler || [] };
+  for (var k in extra) o[k] = extra[k];
+  return o;
+}
+function W(frage, optionen, extra) {
+  var o = { typ: 'wahl', frage: frage, optionen: optionen };
+  for (var k in extra) o[k] = extra[k];
+  return o;
+}
+
+var FEHLER = {
+  sonst: 'anderer Fehler',
+  null: 'lässt Nullen in der Stellenwerttafel weg',
+  stelle: 'Stellenwert verrutscht',
+  skala: 'liest die Skala falsch ab (Einteilung nicht beachtet)',
+  abrunden: 'rundet ab, wo aufgerundet werden muss',
+  nullen: 'lässt beim Runden die Nullen weg',
+  uebertrag: 'vergisst den Übertrag',
+  kleinvongross: 'rechnet stellenweise „große minus kleine Ziffer“',
+  teilprodukt: 'setzt die Teilprodukte beim schriftlichen Multiplizieren falsch zusammen',
+  einmaleins: 'Einmaleins unsicher',
+  pvs: 'rechnet von links nach rechts (Punkt vor Strich nicht beachtet)',
+  klammer: 'beachtet die Klammer nicht',
+  distributiv: 'multipliziert nur einen Teil der Klammer (Distributivgesetz)',
+  faktor: 'Umrechnungszahl zwischen Einheiten falsch',
+  komma: 'rechnet vor und nach dem Komma getrennt / setzt das Komma falsch',
+  zeit: 'rechnet bei der Zeit mit 100 statt mit 60',
+  umfang: 'verwechselt Flächeninhalt und Umfang',
+  flaeche: 'verwechselt Umfang und Flächeninhalt',
+  halb: 'addiert nur zwei Seiten (halber Umfang)',
+  addiert: 'addiert, wo multipliziert werden muss',
+  zerlegen: 'zerlegt die zusammengesetzte Fläche nicht richtig',
+  sicht: 'zählt nur die sichtbaren Würfel',
+  netz: 'Würfelnetze: räumliche Vorstellung unsicher',
+  oberflaeche: 'verwechselt Volumen und Oberfläche',
+  volumen: 'verwechselt Oberfläche und Volumen',
+  eineflaeche: 'zählt die Flächen des Würfels falsch',
+  kanten: 'addiert die Kantenlängen',
+  xy: 'vertauscht x und y',
+  vorzeichen: 'Vorzeichenfehler bei negativen Zahlen',
+  verschoben: 'verschiebt die Figur, statt sie zu spiegeln',
+  punktstatt: 'spiegelt zusätzlich oben/unten (Punkt- statt Achsenspiegelung)',
+  abstand: 'hält beim Spiegeln den Abstand zur Achse nicht ein',
+  achse: 'spiegelt an der falschen Achse',
+  punkt: 'spiegelt am Ursprung statt an der Achse',
+  rest: 'vergleicht gefärbte mit ungefärbten Teilen (Teil zu Teil statt Teil zu Ganzem)',
+  ungefaerbt: 'zählt die ungefärbten Teile',
+  vertauscht: 'vertauscht Zähler und Nenner',
+  nichtganz: 'kürzt nicht vollständig',
+  grosseZahlen: 'hält Brüche mit großen Zahlen für größer',
+  kehrwert: 'rechnet mit dem Kehrwert (Zähler und Nenner vertauscht)',
+  bruchteil: 'Bruchteil einer Größe unsicher (nur ein Rechenschritt oder falsch herum)',
+  laenge: 'hält Dezimalzahlen mit mehr Ziffern für größer',
+  ziffern: 'schreibt Zähler und Nenner als Ziffern hintereinander',
+  prozent: 'gibt die Dezimalzahl statt Prozent an (Faktor 100 fehlt)',
+  runden: 'rundet das Ergebnis; Verständnis vermutlich vorhanden',
+  zaehlernenner: 'rechnet „Zähler mit Zähler, Nenner mit Nenner“ beim Addieren oder Subtrahieren',
+  hauptnenner: 'macht die Brüche nicht gleichnamig',
+  kommaverschiebung: 'Kommaverschiebung bei · 10 unsicher',
+  kreuz: 'multipliziert Brüche über Kreuz',
+  mal: 'multipliziert, statt mit dem Kehrwert zu multiplizieren',
+  kehrwertfalsch: 'bildet den Kehrwert vom falschen Bruch',
+  begriff: 'Begriff „rechter Winkel“ unsicher',
+  ueberstumpf: 'überstumpfe Winkel (über 180°) unsicher',
+  schaetzen: 'schätzt Winkelgrößen falsch',
+  radius: 'verwechselt Radius und Durchmesser',
+  ablesen: 'liest das Diagramm ungenau ab',
+  median: 'verwechselt Mittelwert und Median',
+  mittelwert: 'verwechselt Median und Mittelwert',
+  summe: 'teilt die Summe nicht durch die Anzahl',
+  anzahl: 'teilt durch die falsche Anzahl',
+  sortieren: 'sortiert die Werte vor dem Median nicht',
+  anteil: 'Anteil falsch gebildet (Teil und Ganzes vertauscht oder nicht geteilt)',
+  betrag: 'hält −2 für kleiner als −8 (vergleicht nur die Beträge)',
+  nullklein: 'hält 0 für die kleinste Zahl',
+  minusminus: 'Subtraktion einer negativen Zahl unsicher',
+  additiv: 'rechnet additiv statt multiplikativ (Zuordnung nicht erkannt)',
+  dreisatz: 'Dreisatz falsch herum angesetzt',
+  ursprung: 'erkennt nicht, dass ein proportionaler Graph durch den Ursprung geht',
+  linear: 'erkennt nicht, dass ein proportionaler Graph eine Gerade ist',
+  anti: 'verwechselt proportional und antiproportional',
+  proportional: 'rechnet proportional statt antiproportional',
+  darstellung: 'Prozent als Anteil von 100 unsicher',
+  grundaufgabe: 'verwechselt die Grundaufgaben der Prozentrechnung',
+  abzug: 'berechnet den neuen Preis statt des Prozentwerts',
+  grundwert: 'rechnet vom falschen Grundwert (verminderter Grundwert)',
+  einsetzen: 'deutet 2x falsch (z. B. 2x = 23 oder 2 + x)',
+  reihenfolge: 'rechnet in falscher Reihenfolge',
+  zusammen: 'fasst ungleichartige Terme zusammen',
+  quadrat: 'macht aus a + a ein a²',
+  minusklammer: 'Minus vor der Klammer: Vorzeichen nicht umgedreht',
+  umkehr: 'wendet die Umkehroperation nicht an',
+  seite: 'bringt Terme ohne Vorzeichenwechsel auf die andere Seite',
+  summe360: 'rechnet mit 360° statt mit 180°',
+  nurgegeben: 'addiert nur die gegebenen Winkel',
+  winkelsumme: 'kennt die Winkelsumme im Dreieck nicht',
+  scheitel: 'verwechselt Nebenwinkel und Scheitelwinkel',
+  neben: 'verwechselt Scheitelwinkel und Nebenwinkel',
+  w90: 'rechnet mit 90° statt mit 180°',
+  basis: 'nutzt den Basiswinkelsatz nicht',
+  gegen: 'teilt durch die übrigen Kugeln statt durch alle',
+  farben: 'teilt durch die Anzahl der Farben statt der Kugeln',
+  gegenereignis: 'Gegenereignis nicht erkannt',
+  einstufig: 'rechnet einstufig (nur eine Drehung)'
+};
+
+var NETZ_OK = [[1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]];
+var NETZ_A = [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]];
+var NETZ_B = [[1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [3, 1]];
+var NETZ_C = [[2, 0], [0, 1], [1, 1], [2, 1], [3, 1], [4, 1]];
+
+var FIGUR = [[0, 1], [0, 2], [0, 3], [1, 3], [2, 3]];
+function spiegelBild(b) { return Bild.gitter({ w: 8, h: 5, achse: 4, a: FIGUR, b: b, klein: true }); }
+
+var INSELN = [
+  /* ---------------- Klasse 5 ---------------- */
+  {
+    id: 'zahlen', kl: 5, uv: '5.1', name: 'Große Zahlen', icon: '🔢',
+    lname: 'Stellenwert, Zahlenstrahl, Runden',
+    tipp: 'Stellenwerttafel, Zahlenstrahl ablesen, Runden.',
+    items: {
+      l1: W('Welche Zahl steht in der Tafel?', [
+        { t: '3047', ok: true }, { t: '347', f: 'null' }, { t: '3470', f: 'stelle' }, { t: '30 047', f: 'stelle' }
+      ], { bild: Bild.stellenwert(['T', 'H', 'Z', 'E'], [3, 0, 4, 7]), kurz: 'Stellenwerttafel 3|0|4|7 lesen' }),
+      l2a: Z('Welche Zahl zeigt der Pfeil?', '', 650,
+        [[6500, 'skala'], [605, 'skala'], [65, 'skala'], [600, 'skala'], [700, 'skala']],
+        { bild: Bild.zahlenstrahl({ min: 0, max: 1000, gross: 100, klein: 50, pfeil: 650, labels: [0, 500, 1000] }), kurz: 'Zahlenstrahl 0–1000 ablesen (650)' }),
+      l2b: Z('Runde auf Hunderter (H).', '4862 ≈ ?', 4900,
+        [[4800, 'abrunden'], [4860, 'stelle'], [5000, 'stelle'], [4000, 'stelle']], { kurz: '4862 auf Hunderter runden' }),
+      l3: Z('Runde auf Tausender (T).', '3 649 512 ≈ ?', 3650000,
+        [[3649000, 'abrunden'], [3600000, 'stelle'], [3650, 'nullen'], [3700000, 'stelle'], [4000000, 'stelle']], { kurz: '3 649 512 auf Tausender runden' })
+    }
+  },
+  {
+    id: 'rechnen', kl: 5, uv: '5.1', name: 'Plus, Minus, Mal', icon: '➕',
+    lname: 'Schriftlich addieren, subtrahieren, multiplizieren',
+    tipp: 'Schriftliche Rechenverfahren mit Übertrag.',
+    items: {
+      l1: Z('Rechne.', '345 + 278 = ?', 623, [[513, 'uebertrag'], [613, 'uebertrag'], [523, 'uebertrag']], { probe: '345+278', kurz: '345 + 278' }),
+      l2a: Z('Rechne.', '703 − 268 = ?', 435, [[565, 'kleinvongross'], [545, 'uebertrag'], [445, 'uebertrag'], [535, 'uebertrag']], { probe: '703-268', kurz: '703 − 268' }),
+      l2b: Z('Rechne.', '46 · 7 = ?', 322, [[282, 'uebertrag'], [2842, 'teilprodukt']], { probe: '46*7', kurz: '46 · 7' }),
+      l3: Z('Rechne.', '237 · 46 = ?', 10902, [[2370, 'stelle'], [10802, 'uebertrag'], [9480, 'teilprodukt'], [1422, 'teilprodukt']], { probe: '237*46', kurz: '237 · 46' })
+    }
+  },
+  {
+    id: 'teilen', kl: 5, uv: '5.3', name: 'Teilen', icon: '➗',
+    lname: 'Einmaleins umkehren, schriftliche Division',
+    tipp: 'Einmaleins, schriftliche Division (auch mit Null im Ergebnis).',
+    items: {
+      l1: Z('Rechne.', '56 : 7 = ?', 8, [[7, 'einmaleins'], [9, 'einmaleins'], [6, 'einmaleins']], { probe: '56/7', kurz: '56 : 7' }),
+      l2a: Z('Rechne.', '852 : 4 = ?', 213, [[2013, 'stelle'], [203, 'null'], [231, 'stelle']], { probe: '852/4', kurz: '852 : 4' }),
+      l2b: Z('Rechne.', '6432 : 8 = ?', 804, [[84, 'null'], [8040, 'stelle'], [814, 'stelle']], { probe: '6432/8', kurz: '6432 : 8' }),
+      l3: Z('Rechne.', '7245 : 15 = ?', 483, [[48, 'stelle'], [4830, 'stelle'], [438, 'stelle']], { probe: '7245/15', kurz: '7245 : 15' })
+    }
+  },
+  {
+    id: 'regeln', kl: 5, uv: '5.3', name: 'Rechenregeln', icon: '🧮',
+    lname: 'Punkt vor Strich, Klammern, Rechengesetze',
+    tipp: 'Reihenfolge: Klammer, dann Punkt vor Strich; Distributivgesetz.',
+    items: {
+      l1: Z('Rechne.', '3 + 4 · 5 = ?', 23, [[35, 'pvs']], { probe: '3+4*5', kurz: '3 + 4 · 5' }),
+      l2a: Z('Rechne.', '20 − 2 · (3 + 4) = ?', 6, [[126, 'pvs'], [18, 'klammer']], { probe: '20-2*(3+4)', kurz: '20 − 2 · (3 + 4)' }),
+      l2b: W('Was ist gleich viel wie  7 · (10 + 3) ?', [
+        { t: '7 · 10 + 7 · 3', ok: true }, { t: '7 · 10 + 3', f: 'distributiv' }, { t: '7 + 10 · 3' }, { t: '7 · 10 · 3', f: 'distributiv' }
+      ], { kurz: 'Distributivgesetz 7 · (10 + 3)' }),
+      l3: Z('Rechne.', '48 : (2 + 6) − 3 · 2 = ?', 0, [[6, 'pvs'], [24, 'klammer'], [18, 'pvs']], { probe: '48/(2+6)-3*2', kurz: '48 : (2 + 6) − 3 · 2' })
+    }
+  },
+  {
+    id: 'einheiten', kl: 5, uv: '5.1', name: 'Einheiten', icon: '📏',
+    lname: 'Größen umrechnen (Länge, Masse, Zeit)',
+    tipp: 'Umrechnungszahlen (10, 100, 1000, 60) und Kommaschreibweise bei Größen.',
+    items: {
+      l1: Z('Rechne um.', '3 m = ? cm', 300, [[30, 'faktor'], [3000, 'faktor']], { einheit: 'cm', kurz: '3 m in cm' }),
+      l2a: Z('Rechne um.', '2,5 kg = ? g', 2500, [[250, 'faktor'], [25000, 'faktor'], [25, 'faktor'], [2005, 'komma'], [205, 'komma']], { einheit: 'g', kurz: '2,5 kg in g' }),
+      l2b: Z('Rechne um.', '1 h 15 min = ? min', 75, [[115, 'zeit'], [65, 'zeit'], [1015, 'zeit']], { einheit: 'min', kurz: '1 h 15 min in min' }),
+      l3: Z('Rechne um.', '2,5 h = ? min', 150, [[250, 'zeit'], [130, 'zeit'], [125, 'zeit'], [205, 'zeit'], [170, 'zeit']], { einheit: 'min', kurz: '2,5 h in min' })
+    }
+  },
+  {
+    id: 'flaeche', kl: 5, uv: '5.4', name: 'Fläche und Umfang', icon: '⬛',
+    lname: 'Umfang und Flächeninhalt',
+    tipp: 'Unterschied Umfang und Flächeninhalt, Rechteckformeln, zusammengesetzte Flächen zerlegen.',
+    items: {
+      l1: Z('Wie groß ist die Fläche?  1 Kästchen = 1 cm²', 'A = ?', 12, [[14, 'umfang'], [7, 'addiert']],
+        { einheit: 'cm²', bild: Bild.rechteck({ b: 4, h: 3, raster: true }), kurz: 'Kästchen zählen 4 × 3' }),
+      l2a: Z('Wie lang ist der Umfang U? (die rote Linie)', '', 26, [[40, 'flaeche'], [13, 'halb']],
+        { einheit: 'cm', bild: Bild.rechteck({ b: 8, h: 5, modus: 'U', lb: '8 cm', lh: '5 cm' }), kurz: 'Umfang Rechteck 8 cm × 5 cm' }),
+      l2b: Z('Wie groß ist die Fläche A? (die blaue Fläche)', '', 28, [[22, 'umfang'], [11, 'addiert']],
+        { einheit: 'm²', bild: Bild.rechteck({ b: 7, h: 4, modus: 'A', lb: '7 m', lh: '4 m' }), kurz: 'Flächeninhalt Rechteck 7 m × 4 m' }),
+      l3: Z('Wie groß ist die Fläche A?', '', 48, [[60, 'zerlegen'], [32, 'umfang'], [36, 'zerlegen'], [72, 'zerlegen']],
+        { einheit: 'cm²', bild: Bild.lform(), kurz: 'L-förmige Fläche (10 × 6 ohne 4 × 3)' })
+    }
+  },
+  {
+    id: 'koerper', kl: 5, uv: '5.5', name: 'Körper', icon: '🧊',
+    lname: 'Würfel und Quader: Netze, Volumen, Oberfläche',
+    tipp: 'Volumen als Anzahl von Einheitswürfeln, Würfelnetze, Oberfläche als Summe aller Flächen.',
+    items: {
+      l1: Z('Wie viele kleine Würfel sind es?', '', 12, [[10, 'sicht'], [7, 'sicht'], [8, 'sicht']],
+        { bild: Bild.wuerfelblock(3, 2, 2), kurz: 'Würfel zählen 3 × 2 × 2' }),
+      l2a: W('Aus welchem Netz kann man einen Würfel falten?', [
+        { b: Bild.netz(NETZ_OK), ok: true }, { b: Bild.netz(NETZ_A), f: 'netz' }, { b: Bild.netz(NETZ_B), f: 'netz' }, { b: Bild.netz(NETZ_C), f: 'netz' }
+      ], { kurz: 'Würfelnetz erkennen' }),
+      l2b: Z('Wie groß ist das Volumen V?', 'V = ?', 30, [[10, 'addiert'], [62, 'oberflaeche'], [31, 'oberflaeche']],
+        { einheit: 'cm³', bild: Bild.quader(5, 3, 2, '5 cm', '3 cm', '2 cm'), probe: '5*3*2', kurz: 'Volumen Quader 5 × 3 × 2 cm' }),
+      l3: Z('Wie groß ist die Oberfläche O? (alle 6 Flächen zusammen)', 'O = ?', 96, [[64, 'volumen'], [16, 'eineflaeche'], [80, 'eineflaeche'], [48, 'kanten']],
+        { einheit: 'cm²', bild: Bild.quader(4, 4, 4, '4 cm', '4 cm', '4 cm'), probe: '6*4*4', kurz: 'Oberfläche Würfel, Kante 4 cm' })
+    }
+  },
+  {
+    id: 'koordinaten', kl: 5, uv: '5.2 / 6.4', name: 'Koordinaten', icon: '📍',
+    lname: 'Koordinatensystem, Achsenspiegelung',
+    tipp: 'Koordinaten (x | y) ablesen, auch negative; Achsenspiegelung.',
+    items: {
+      l1: W('Welche Koordinaten hat P?', [
+        { t: '(4 | 2)', ok: true }, { t: '(2 | 4)', f: 'xy' }, { t: '(4 | 4)' }, { t: '(2 | 2)' }
+      ], { bild: Bild.koord({ x0: 0, x1: 6, y0: 0, y1: 5, punkte: [{ x: 4, y: 2, t: 'P' }] }), kurz: 'P(4|2) ablesen' }),
+      l2a: W('Welche Koordinaten hat Q?', [
+        { t: '(−3 | 2)', ok: true }, { t: '(3 | 2)', f: 'vorzeichen' }, { t: '(2 | −3)', f: 'xy' }, { t: '(3 | −2)', f: 'vorzeichen' }
+      ], { bild: Bild.koord({ x0: -5, x1: 5, y0: -4, y1: 4, punkte: [{ x: -3, y: 2, t: 'Q' }] }), kurz: 'Q(−3|2) ablesen' }),
+      l2b: W('Spiegle die blaue Figur an der roten Linie. Welches Bild ist richtig?', [
+        { b: spiegelBild([[7, 1], [7, 2], [7, 3], [6, 3], [5, 3]]), ok: true },
+        { b: spiegelBild([[4, 1], [4, 2], [4, 3], [5, 3], [6, 3]]), f: 'verschoben' },
+        { b: spiegelBild([[7, 3], [7, 2], [7, 1], [6, 1], [5, 1]]), f: 'punktstatt' },
+        { b: spiegelBild([[6, 1], [6, 2], [6, 3], [5, 3], [4, 3]]), f: 'abstand' }
+      ], { bild: Bild.gitter({ w: 8, h: 5, achse: 4, a: FIGUR }), kurz: 'Figur an Achse spiegeln (Auswahl)' }),
+      l3: W('Spiegle A an der roten Achse. Wo liegt der neue Punkt?', [
+        { t: '(−2 | 3)', ok: true }, { t: '(2 | −3)', f: 'achse' }, { t: '(−2 | −3)', f: 'punkt' }, { t: '(3 | 2)', f: 'xy' }
+      ], { bild: Bild.koord({ x0: -4, x1: 4, y0: -4, y1: 4, achse: 'y', punkte: [{ x: 2, y: 3, t: 'A' }] }), kurz: 'A(2|3) an der y-Achse spiegeln' })
+    }
+  },
+
+  /* ---------------- Klasse 6 ---------------- */
+  {
+    id: 'brueche', kl: 6, uv: '6.1', name: 'Brüche', icon: '🍕',
+    lname: 'Bruch als Anteil, Kürzen, Vergleichen, Bruchteil von Größen',
+    tipp: 'Bruch als Teil eines Ganzen, Kürzen und Erweitern, Brüche vergleichen, Bruchteil von Größen.',
+    items: {
+      l1: W('Welcher Teil ist orange?', [
+        { t: '{3/8}', ok: true }, { t: '{3/5}', f: 'rest' }, { t: '{5/8}', f: 'ungefaerbt' }, { t: '{8/3}', f: 'vertauscht' }
+      ], { bild: Bild.kreisbruch(8, 3), kurz: 'Anteil 3/8 am Kreis' }),
+      l2a: Z('Kürze so weit wie möglich.', '{12/18} = ?', 2 / 3, [[3 / 2, 'vertauscht']], { bruch: true, gekuerzt: true, kurz: '12/18 vollständig kürzen' }),
+      l2b: W('Welcher Bruch ist am größten?', [
+        { t: '{3/4}', ok: true }, { t: '{5/8}' }, { t: '{2/3}' }, { t: '{7/12}', f: 'grosseZahlen' }
+      ], { kurz: 'Größten Bruch finden (3/4, 5/8, 2/3, 7/12)' }),
+      l3: Z('Wie viel ist das?', '{3/4} von 60 € = ?', 45, [[80, 'kehrwert'], [15, 'bruchteil'], [20, 'bruchteil'], [180, 'bruchteil']],
+        { einheit: '€', bild: Bild.geld('60 €'), probe: '60/4*3', kurz: '3/4 von 60 €' })
+    }
+  },
+  {
+    id: 'dezimal', kl: 6, uv: '6.2', name: 'Kommazahlen', icon: '🔟',
+    lname: 'Dezimalzahlen ablesen und vergleichen, Bruch – Dezimalzahl – Prozent',
+    tipp: 'Stellenwerte nach dem Komma, Dezimalzahlen vergleichen, Bruch in Dezimalzahl und Prozent umwandeln.',
+    items: {
+      l1: W('Welche Zahl zeigt der Pfeil?', [
+        { t: '0,7', ok: true }, { t: '7', f: 'skala' }, { t: '0,07', f: 'skala' }, { t: '1,7', f: 'skala' }
+      ], { bild: Bild.zahlenstrahl({ min: 0, max: 1, gross: 1, klein: 0.1, pfeil: 0.7, labels: [0, 1] }), kurz: 'Zahlenstrahl 0–1 ablesen (0,7)' }),
+      l2a: W('Welche Zahl ist am größten?', [
+        { t: '0,45', f: 'laenge' }, { t: '0,5', ok: true }, { t: '0,375', f: 'laenge' }, { t: '0,09' }
+      ], { kurz: 'Größte Zahl: 0,45 / 0,5 / 0,375 / 0,09' }),
+      l2b: Z('Schreibe als Kommazahl.', '{3/4} = ?', 0.75, [[3.4, 'ziffern'], [0.34, 'ziffern'], [1.33, 'kehrwert'], [1.3333, 'kehrwert'], [0.3, 'ziffern']], { kurz: '3/4 als Dezimalzahl' }),
+      l3: Z('Schreibe in Prozent.', '{1/8} = ? %', 12.5, [[8, 'ziffern'], [18, 'ziffern'], [0.125, 'prozent'], [12, 'runden'], [13, 'runden']],
+        { einheit: '%', probe: '1/8*100', kurz: '1/8 in Prozent' })
+    }
+  },
+  {
+    id: 'plusminus', kl: 6, uv: '6.3', name: 'Brüche + und −', icon: '½',
+    lname: 'Brüche und Dezimalzahlen addieren und subtrahieren',
+    tipp: 'Gleichnamig machen (Hauptnenner), bei Dezimalzahlen Komma unter Komma.',
+    items: {
+      l1: Z('Rechne.', '2,5 + 1,8 = ?', 4.3, [[3.13, 'komma'], [4.13, 'komma'], [3.3, 'uebertrag']], { probe: '2.5+1.8', kurz: '2,5 + 1,8' }),
+      l2a: Z('Rechne.', '{1/2} + {1/3} = ?', 5 / 6, [[2 / 5, 'zaehlernenner'], [1 / 3, 'hauptnenner'], [1 / 6, 'hauptnenner']], { bruch: true, probe: '1/2+1/3', kurz: '1/2 + 1/3' }),
+      l2b: Z('Rechne.', '5 − 1,25 = ?', 3.75, [[4.25, 'komma'], [4.75, 'uebertrag'], [4.85, 'uebertrag']], { probe: '5-1.25', kurz: '5 − 1,25' }),
+      l3: Z('Rechne.', '{3/4} − {2/3} = ?', 1 / 12, [[1, 'zaehlernenner'], [1 / 7, 'hauptnenner']], { bruch: true, probe: '3/4-2/3', kurz: '3/4 − 2/3' })
+    }
+  },
+  {
+    id: 'maldurch', kl: 6, uv: '6.5', name: 'Brüche · und :', icon: '✖️',
+    lname: 'Brüche und Dezimalzahlen multiplizieren und dividieren',
+    tipp: 'Kommaverschiebung, Komma beim Multiplizieren, Dividieren mit dem Kehrwert.',
+    items: {
+      l1: Z('Rechne.', '0,4 · 10 = ?', 4, [[0.04, 'kommaverschiebung'], [40, 'kommaverschiebung'], [0.41, 'kommaverschiebung'], [10.4, 'kommaverschiebung']], { probe: '0.4*10', kurz: '0,4 · 10' }),
+      l2a: Z('Rechne.', '{2/3} · {3/5} = ?', 2 / 5, [[10 / 9, 'kreuz'], [5 / 8, 'addiert'], [19 / 15, 'addiert']], { bruch: true, probe: '2/3*3/5', kurz: '2/3 · 3/5' }),
+      l2b: Z('Rechne.', '0,3 · 0,2 = ?', 0.06, [[0.6, 'komma'], [6, 'komma'], [0.5, 'addiert']], { probe: '0.3*0.2', kurz: '0,3 · 0,2' }),
+      l3: Z('Rechne.', '{3/4} : {3/8} = ?', 2, [[9 / 32, 'mal'], [1 / 2, 'kehrwertfalsch']], { bruch: true, probe: '(3/4)/(3/8)', kurz: '3/4 : 3/8' })
+    }
+  },
+  {
+    id: 'winkel', kl: 6, uv: '6.4', name: 'Winkel', icon: '📐',
+    lname: 'Winkel schätzen und messen, Kreis',
+    tipp: 'Winkelarten, Winkel messen (richtige Skala am Geodreieck), überstumpfe Winkel, Radius und Durchmesser.',
+    items: {
+      l1: W('Welcher Winkel ist ein rechter Winkel (90°)?', [
+        { b: Bild.winkel(45, { klein: true }), f: 'begriff' }, { b: Bild.winkel(90, { klein: true }), ok: true },
+        { b: Bild.winkel(130, { klein: true }), f: 'begriff' }, { b: Bild.winkel(165, { klein: true }), f: 'begriff' }
+      ], { kurz: 'Rechten Winkel erkennen' }),
+      l2a: W('Wie groß ist der Winkel?', [
+        { t: '50°', f: 'skala' }, { t: '130°', ok: true }, { t: '230°', f: 'ueberstumpf' }, { t: '90°', f: 'schaetzen' }
+      ], { bild: Bild.winkel(130, { frage: true }), kurz: 'Winkel 130° erkennen' }),
+      l2b: Z('Der Radius ist 3 cm. Wie lang ist der Durchmesser d?', 'd = ?', 6, [[1.5, 'radius'], [3, 'radius']],
+        { einheit: 'cm', bild: Bild.kreisr(), kurz: 'Durchmesser aus r = 3 cm' }),
+      l3: W('Wie groß ist der Winkel?', [
+        { t: '110°', f: 'ueberstumpf' }, { t: '250°', ok: true }, { t: '290°', f: 'skala' }, { t: '70°', f: 'ueberstumpf' }
+      ], { bild: Bild.winkel(250, { frage: true }), kurz: 'Überstumpfen Winkel 250° erkennen' })
+    }
+  },
+  {
+    id: 'daten', kl: 6, uv: '6.6', name: 'Daten', icon: '📊',
+    lname: 'Diagramme lesen, Mittelwert, Median, relative Häufigkeit',
+    tipp: 'Diagramme genau ablesen, Mittelwert und Median unterscheiden, Anteil in Prozent.',
+    items: {
+      l1: Z('Wie viele Kinder mögen 🍌?', '', 9, [[8, 'ablesen'], [10, 'ablesen'], [4.5, 'ablesen']],
+        { bild: Bild.balken([['🍎', 6], ['🍌', 9], ['🍓', 4], ['🍇', 11]], 2, 12), kurz: 'Säulendiagramm ablesen (9)' }),
+      l2a: Z('Berechne den Mittelwert (Durchschnitt).', '', 5, [[4, 'median'], [25, 'summe'], [6.25, 'anzahl']],
+        { bild: Bild.karten([2, 9, 4, 3, 7]), probe: '(2+9+4+3+7)/5', kurz: 'Mittelwert von 2, 9, 4, 3, 7' }),
+      l2b: Z('Bestimme den Median (Zentralwert).', '', 6, [[10, 'sortieren'], [6.4, 'mittelwert'], [32, 'mittelwert']],
+        { bild: Bild.karten([8, 3, 10, 5, 6]), kurz: 'Median von 8, 3, 10, 5, 6' }),
+      l3: Z('Das sind 25 Kinder. 8 Kinder (orange) fahren mit dem Bus 🚌. Wie viel Prozent sind das?', '', 32,
+        [[8, 'anteil'], [3.125, 'anteil'], [0.32, 'prozent'], [33, 'anteil']],
+        { einheit: '%', bild: Bild.personen(25, 8), probe: '8/25*100', kurz: '8 von 25 in Prozent' })
+    }
+  },
+
+  /* ---------------- Klasse 7 ---------------- */
+  {
+    id: 'negativ', kl: 7, uv: '7.1', name: 'Minus-Zahlen', icon: '🌡️',
+    lname: 'Rationale Zahlen ordnen, Vorzeichenregeln',
+    tipp: 'Zahlengerade mit negativen Zahlen, Vorzeichenregeln bei + − · :.',
+    items: {
+      l1: W('Welche Zahl ist am kleinsten?', [
+        { t: '−2', f: 'betrag' }, { t: '3' }, { t: '−8', ok: true }, { t: '0', f: 'nullklein' }
+      ], { bild: Bild.zahlenstrahl({ min: -10, max: 10, gross: 5, klein: 1, labels: [-10, -5, 0, 5, 10] }), kurz: 'Kleinste Zahl: −2, 3, −8, 0' }),
+      l2a: Z('Rechne.', '−5 + 8 = ?', 3, [[-13, 'vorzeichen'], [13, 'vorzeichen'], [-3, 'vorzeichen']], { probe: '-5+8', kurz: '−5 + 8' }),
+      l2b: Z('Rechne.', '−4 − 6 = ?', -10, [[-2, 'vorzeichen'], [2, 'vorzeichen'], [10, 'vorzeichen']], { probe: '-4-6', kurz: '−4 − 6' }),
+      l3: Z('Rechne.', '(−3) · (−4) − 2 · (−5) = ?', 22, [[2, 'minusminus'], [-22, 'vorzeichen'], [-2, 'vorzeichen'], [-50, 'pvs']],
+        { probe: '(-3)*(-4)-2*(-5)', kurz: '(−3) · (−4) − 2 · (−5)' })
+    }
+  },
+  {
+    id: 'zuordnung', kl: 7, uv: '7.2', name: 'Zuordnungen', icon: '⚖️',
+    lname: 'Proportionale und antiproportionale Zuordnungen, Dreisatz',
+    tipp: 'Dreisatz, proportional und antiproportional unterscheiden, Graph einer proportionalen Zuordnung.',
+    items: {
+      l1: Z('3 Brötchen kosten 1,20 €. Was kosten 5 Brötchen?', '', 2, [[3.2, 'additiv'], [2.4, 'dreisatz'], [0.72, 'dreisatz']],
+        { einheit: '€', bild: Bild.ikonen([['🥖🥖🥖', '1,20 €'], ['🥖🥖🥖🥖🥖', '? €']]), probe: '1.2/3*5', kurz: '3 Brötchen 1,20 € → 5 Brötchen' }),
+      l2a: W('Welcher Graph passt zu einer proportionalen Zuordnung?', [
+        { b: Bild.graph('versetzt'), f: 'ursprung' }, { b: Bild.graph('hyperbel'), f: 'anti' },
+        { b: Bild.graph('ursprung'), ok: true }, { b: Bild.graph('kurve'), f: 'linear' }
+      ], { kurz: 'Graph einer proportionalen Zuordnung' }),
+      l2b: Z('4 Personen brauchen 6 Tage. Wie viele Tage brauchen 3 Personen?', '', 8, [[4.5, 'proportional'], [5, 'additiv'], [7, 'additiv']],
+        { einheit: 'Tage', bild: Bild.ikonen([['👤👤👤👤', '6 Tage'], ['👤👤👤', '? Tage']]), probe: '4*6/3', kurz: 'antiproportional: 4 Personen 6 Tage → 3 Personen' }),
+      l3: Z('12 Liter Saft kosten 18 €. Was kosten 7 Liter?', '', 10.5, [[13, 'additiv'], [4.67, 'dreisatz'], [10, 'runden'], [11, 'runden']],
+        { einheit: '€', bild: Bild.ikonen([['12 Liter 🧃', '18 €'], ['7 Liter 🧃', '? €']]), probe: '18/12*7', kurz: '12 l 18 € → 7 l' })
+    }
+  },
+  {
+    id: 'prozent', kl: 7, uv: '7.3', name: 'Prozente', icon: '💯',
+    lname: 'Prozentwert, Prozentsatz, Grundwert',
+    tipp: 'Prozent als Anteil von 100, die drei Grundaufgaben, Grundwert bei Rabatt (verminderter Grundwert).',
+    items: {
+      l1: W('Wie viel Prozent sind orange?', [
+        { t: '25 %', ok: true }, { t: '75 %', f: 'ungefaerbt' }, { t: '2,5 %', f: 'darstellung' }, { t: '0,25 %', f: 'darstellung' }
+      ], { bild: Bild.hundert(25), kurz: 'Hunderterfeld: 25 %' }),
+      l2a: Z('Rechne.', '20 % von 80 € = ?', 16, [[4, 'grundaufgabe'], [64, 'abzug'], [60, 'abzug'], [1600, 'grundaufgabe']], { einheit: '€', probe: '0.2*80', kurz: '20 % von 80 €' }),
+      l2b: Z('Wie viel Prozent sind das?', '15 von 60 = ? %', 25, [[4, 'grundaufgabe'], [0.25, 'prozent'], [400, 'grundaufgabe']], { einheit: '%', probe: '15/60*100', kurz: '15 von 60 in Prozent' }),
+      l3: Z('Der Pullover kostet nach 20 % Rabatt nur noch 48 €. Was hat er vorher gekostet?', '', 60,
+        [[57.6, 'grundwert'], [68, 'additiv'], [38.4, 'grundwert'], [58, 'grundwert']],
+        { einheit: '€', bild: Bild.preis(), probe: '48/0.8', kurz: 'Grundwert: nach 20 % Rabatt 48 €' })
+    }
+  },
+  {
+    id: 'terme', kl: 7, uv: '7.4', name: 'Terme', icon: '🔤',
+    lname: 'Terme: einsetzen, zusammenfassen, Klammern auflösen',
+    tipp: 'Bedeutung von 2x, gleichartige Terme zusammenfassen, Klammern auflösen (auch Minusklammer).',
+    items: {
+      l1: Z('Setze x = 3 ein.', '2x + 1 = ?', 7, [[24, 'einsetzen'], [6, 'einsetzen'], [8, 'reihenfolge']], { probe: '2*3+1', kurz: '2x + 1 für x = 3' }),
+      l2a: W('Fasse zusammen.', [
+        { t: '5a + 5', ok: true }, { t: '10a', f: 'zusammen' }, { t: '5a² + 5', f: 'quadrat' }, { t: '6a + 5' }
+      ], { math: '3a + 5 + 2a', kurz: '3a + 5 + 2a zusammenfassen' }),
+      l2b: W('Löse die Klammer auf.', [
+        { t: '4x − 3', f: 'distributiv' }, { t: '4x − 12', ok: true }, { t: '4x + 12', f: 'vorzeichen' }, { t: 'x − 12', f: 'distributiv' }
+      ], { math: '4 · (x − 3)', kurz: '4 · (x − 3) ausmultiplizieren' }),
+      l3: W('Vereinfache.', [
+        { t: '3x − 4', f: 'minusklammer' }, { t: '7x − 4', f: 'minusklammer' }, { t: '3x + 4', ok: true }, { t: '3x − 8' }
+      ], { math: '5x − (2x − 4)', kurz: '5x − (2x − 4) vereinfachen' })
+    }
+  },
+  {
+    id: 'gleichungen', kl: 7, uv: '7.4', name: 'Gleichungen', icon: '🟰',
+    lname: 'Lineare Gleichungen lösen',
+    tipp: 'Äquivalenzumformungen (auf beiden Seiten das Gleiche tun), x auf beiden Seiten.',
+    items: {
+      l1: Z('Finde x.', 'x + 7 = 15', 8, [[22, 'umkehr']], { vor: 'x =', kurz: 'x + 7 = 15' }),
+      l2a: Z('Finde x.', '3x = 21', 7, [[63, 'umkehr'], [18, 'umkehr'], [24, 'umkehr']], { vor: 'x =', kurz: '3x = 21' }),
+      l2b: Z('Finde x.', '4x − 5 = 23', 7, [[4.5, 'vorzeichen'], [24, 'umkehr']], { vor: 'x =', kurz: '4x − 5 = 23' }),
+      l3: Z('Finde x.', '5x + 3 = 2x + 18', 5, [[3, 'seite'], [15 / 7, 'seite'], [7, 'vorzeichen']], { vor: 'x =', kurz: '5x + 3 = 2x + 18' })
+    }
+  },
+  {
+    id: 'winkelsaetze', kl: 7, uv: '7.5', name: 'Winkel im Dreieck', icon: '🔺',
+    lname: 'Winkelsumme im Dreieck, Neben- und Scheitelwinkel, Basiswinkel',
+    tipp: 'Winkelsumme 180°, Nebenwinkel ergeben zusammen 180°, Scheitelwinkel sind gleich groß, Basiswinkelsatz.',
+    items: {
+      l1: Z('Wie groß ist der rote Winkel?', '', 60, [[240, 'summe360'], [120, 'nurgegeben'], [90, 'winkelsumme']],
+        { einheit: '°', bild: Bild.dreieck(50, 70, '50°', '70°', '?'), probe: '180-50-70', kurz: 'Dreieck: 50°, 70°, ?' }),
+      l2a: Z('Wie groß ist der rote Winkel?', '', 115, [[65, 'scheitel'], [25, 'w90'], [295, 'summe360']],
+        { einheit: '°', bild: Bild.kreuz(65, [{ feld: 0, txt: '65°' }, { feld: 1, txt: '?', rot: true }]), probe: '180-65', kurz: 'Nebenwinkel zu 65°' }),
+      l2b: Z('Wie groß ist der rote Winkel?', '', 40, [[140, 'neben'], [50, 'w90'], [320, 'summe360']],
+        { einheit: '°', bild: Bild.kreuz(40, [{ feld: 0, txt: '40°' }, { feld: 2, txt: '?', rot: true }]), kurz: 'Scheitelwinkel zu 40°' }),
+      l3: Z('Die zwei Seiten mit Strich sind gleich lang. Wie groß ist der rote Winkel?', '', 70, [[140, 'basis'], [40, 'basis'], [100, 'basis'], [50, 'w90']],
+        { einheit: '°', bild: Bild.gleichschenklig(), probe: '(180-40)/2', kurz: 'Gleichschenkliges Dreieck, Spitze 40°, Basiswinkel?' })
+    }
+  },
+  {
+    id: 'zufall', kl: 7, uv: '7.6', name: 'Zufall', icon: '🎲',
+    lname: 'Wahrscheinlichkeit (Laplace), Gegenereignis, Pfadregel',
+    tipp: 'Wahrscheinlichkeit als „günstige durch mögliche“, Gegenereignis, Baumdiagramm mit Pfadregel.',
+    items: {
+      l1: W('Du würfelst einmal. Wie wahrscheinlich ist eine 6?', [
+        { t: '{1/6}', ok: true }, { t: '{1/5}', f: 'anzahl' }, { t: '6' }, { t: '{1/2}' }
+      ], { bild: Bild.wuerfel(false), kurz: 'P(6) beim Würfel' }),
+      l2a: Z('Du ziehst ohne Hinsehen 1 Kugel. Wie wahrscheinlich ist eine rote Kugel?', '', 3 / 10,
+        [[3 / 7, 'gegen'], [1 / 3, 'farben'], [3, 'anzahl']],
+        { bruch: true, prozentOk: true, bild: Bild.urne([['#e0484d', 3], ['#2f7fd0', 5], ['#3aa56b', 2]]), kurz: 'P(rot) bei 3 rot, 5 blau, 2 grün' }),
+      l2b: Z('Du würfelst einmal. Wie wahrscheinlich ist keine 6?', '', 5 / 6, [[1 / 6, 'gegenereignis'], [5, 'anzahl']],
+        { bruch: true, prozentOk: true, bild: Bild.wuerfel(true), kurz: 'P(keine 6)' }),
+      l3: Z('Du drehst das Rad 2-mal. Wie wahrscheinlich ist 2-mal rot?', '', 1 / 9, [[2 / 3, 'addiert'], [1 / 3, 'einstufig'], [1 / 6, 'addiert']],
+        { bruch: true, prozentOk: true, bild: Bild.rad(['#e0484d', '#2f7fd0', '#f4c430']), probe: '(1/3)*(1/3)', kurz: 'Glücksrad (3 Felder) 2-mal rot' })
+    }
+  }
+];
+
+/* Antworten prüfen, Ablauf je Insel, Speicher-Code.
+   Ergebnis einer Aufgabe als Zahl: 0 = richtig, 1 = „Kenne ich nicht“,
+   2 = falsch (anderer Fehler), 3, 4, ... = falsch mit erkanntem Fehler Nr. 1, 2, ... */
+
+function ggT(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var r = a % b; a = b; b = r; } return a; }
+
+/* Fehler-Kennungen einer Aufgabe in fester Reihenfolge */
+function fehlerListe(item) {
+  var L = [];
+  function dazu(f) { if (f && L.indexOf(f) < 0) L.push(f); }
+  if (item.typ === 'wahl') item.optionen.forEach(function (o) { if (!o.ok) dazu(o.f); });
+  else {
+    if (item.gekuerzt) dazu('nichtganz');
+    item.fehler.forEach(function (f) { dazu(f[1]); });
+  }
+  return L;
+}
+function ergebnisZahl(item, kennung) {
+  if (!kennung) return 2;
+  var i = fehlerListe(item).indexOf(kennung);
+  return i < 0 ? 2 : 3 + i;
+}
+function kennungAus(item, erg) {
+  if (erg < 2) return null;
+  if (erg === 2) return 'sonst';
+  return fehlerListe(item)[erg - 3] || 'sonst';
+}
+
+/* Eingabe lesen. Liefert mögliche Deutungen [{v, z, n}] (z/n nur bei Brüchen). */
+function lies(s) {
+  s = String(s || '').trim()
+    .replace(/[−–—]/g, '-')
+    .replace(/[÷]/g, ':')
+    .replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
+    .replace(/[۰-۹]/g, function (c) { return String(c.charCodeAt(0) - 0x06f0); })
+    .replace(/[a-zA-Zäöü€°²³]+$/g, '').trim();
+  var pro = false;
+  if (/%$/.test(s)) { pro = true; s = s.replace(/%$/, '').trim(); }
+  var out = [];
+  function dazu(v, z, n) { if (isFinite(v)) out.push({ v: pro ? v / 100 : v, z: z, n: n, pro: pro }); }
+  var m = s.match(/^(-?)\s*(\d+)\s+(\d+)\s*[\/:]\s*(\d+)$/); // gemischte Zahl 1 1/2
+  if (m) {
+    var g = +m[2], z = +m[3], n = +m[4];
+    if (n) dazu((m[1] ? -1 : 1) * (g + z / n), (m[1] ? -1 : 1) * (g * n + z), n);
+    return out;
+  }
+  s = s.replace(/\s+/g, '');
+  m = s.match(/^(-?\d+)[\/:](-?\d+)$/);
+  if (m) { if (+m[2]) dazu(+m[1] / +m[2], +m[1], +m[2]); return out; }
+  if (!/^-?[\d.,]+$/.test(s) || !/\d/.test(s)) return out;
+  // Deutung 1: Komma ist Dezimalzeichen, Punkte trennen Tausender
+  var a = s;
+  if (/\./.test(a) && /^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(a)) a = a.replace(/\./g, '');
+  if ((a.match(/,/g) || []).length <= 1 && !/\./.test(a)) dazu(parseFloat(a.replace(',', '.')));
+  // Deutung 2: Punkt ist Dezimalzeichen, Kommas trennen Tausender
+  var b = s;
+  if (/,/.test(b) && /^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(b)) b = b.replace(/,/g, '');
+  if ((b.match(/\./g) || []).length <= 1 && !/,/.test(b)) dazu(parseFloat(b));
+  return out;
+}
+
+function gleich(a, b) { return Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)); }
+function nahe(a, b) { return Math.abs(a - b) < 0.006; }
+function dezimalStellen(s) { var m = String(s).match(/[.,](\d+)\s*%?$/); return m ? m[1].length : 0; }
+
+/* Prüft eine Zahleneingabe. Rückgabe: Ergebniszahl wie oben, oder -1 wenn die Eingabe nicht lesbar ist. */
+function pruefeZahl(item, roh) {
+  var d = lies(roh);
+  if (!d.length) return -1;
+  var L = item.loesung;
+  for (var i = 0; i < d.length; i++) {
+    var x = d[i];
+    if (x.pro && !item.prozentOk) continue;
+    if (gleich(x.v, L) || (item.bruch && x.n == null && dezimalStellen(roh) >= 2 && nahe(x.v, L))) {
+      if (item.gekuerzt) {
+        if (x.n == null) return 2; // Kommazahl statt Bruch
+        if (ggT(x.z, x.n) !== 1) return ergebnisZahl(item, 'nichtganz');
+      }
+      return 0;
+    }
+  }
+  for (i = 0; i < d.length; i++) {
+    for (var j = 0; j < item.fehler.length; j++) {
+      if (nahe(d[i].v, item.fehler[j][0]) || gleich(d[i].v, item.fehler[j][0])) return ergebnisZahl(item, item.fehler[j][1]);
+    }
+  }
+  return 2;
+}
+
+/* ---------- Ablauf je Insel ---------- */
+function naechsteStufe(a) {
+  if (a.length === 0) return 'l2a';
+  if (a.length === 1) return a[0] === 0 ? 'l3' : 'l1';
+  if (a.length === 2) return (a[0] !== 0 && a[1] === 0) ? 'l2b' : null;
+  return null;
+}
+function inselFertig(a) { return !!a && a.length > 0 && naechsteStufe(a) === null; }
+/* 4 sicher, 3 Grundlagen sicher, 2 unsicher, 1 Lücke, 0 große Lücke, -1 offen */
+function inselStufe(a) {
+  if (!inselFertig(a)) return -1;
+  if (a[0] === 0) return a[1] === 0 ? 4 : 3;
+  if (a[1] !== 0) return 0;
+  return a[2] === 0 ? 2 : 1;
+}
+function stufenFolge(a) { // welche Aufgaben in welcher Reihenfolge bearbeitet wurden
+  var s = [];
+  for (var i = 0; i < a.length; i++) s.push(naechsteStufe(a.slice(0, i)));
+  return s;
+}
+
+/* ---------- Speicher-Code ---------- */
+var ZEICHEN = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+var CODE_VERSION = '1';
+
+function zustaende(insel) {
+  var it = insel.items, n = function (k) { return 3 + fehlerListe(it[k]).length; };
+  var L = [[]];
+  for (var o2 = 0; o2 < n('l2a'); o2++) {
+    L.push([o2]);
+    if (o2 === 0) { for (var o3 = 0; o3 < n('l3'); o3++) L.push([0, o3]); }
+    else for (var o1 = 0; o1 < n('l1'); o1++) {
+      L.push([o2, o1]);
+      if (o1 === 0) for (var ob = 0; ob < n('l2b'); ob++) L.push([o2, 0, ob]);
+    }
+  }
+  return L;
+}
+var _zcache = null;
+function zustandsTabellen() {
+  if (_zcache) return _zcache;
+  _zcache = INSELN.map(function (ins) {
+    var L = zustaende(ins), idx = {};
+    L.forEach(function (z, i) { idx[z.join('.')] = i; });
+    return { liste: L, index: idx, anzahl: BigInt(L.length) };
+  });
+  return _zcache;
+}
+function codeLaenge() {
+  var max = 1n;
+  zustandsTabellen().forEach(function (t) { max *= t.anzahl; });
+  var len = 0, x = max - 1n;
+  while (x > 0n) { x /= 32n; len++; }
+  return Math.max(len, 1);
+}
+function pruefZeichen(s) {
+  var sum = 0;
+  for (var i = 0; i < s.length; i++) sum += (i + 1) * ZEICHEN.indexOf(s[i]);
+  return ZEICHEN[sum % 32];
+}
+/* antworten: { inselId: [ergebnis, ...] } */
+function codeAus(antworten) {
+  var T = zustandsTabellen(), wert = 0n, faktor = 1n;
+  INSELN.forEach(function (ins, i) {
+    var a = antworten[ins.id] || [];
+    var k = T[i].index[a.join('.')];
+    if (k == null) k = 0;
+    wert += BigInt(k) * faktor;
+    faktor *= T[i].anzahl;
+  });
+  var s = '', len = codeLaenge();
+  for (var j = 0; j < len; j++) { s = ZEICHEN[Number(wert % 32n)] + s; wert /= 32n; }
+  s = CODE_VERSION + s;
+  s += pruefZeichen(s);
+  return s.match(/.{1,4}/g).join('-');
+}
+function codeLesen(text) {
+  var s = String(text || '').toUpperCase().replace(/[^0-9A-Z]/g, '')
+    .replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V');
+  var len = codeLaenge() + 2;
+  if (s.length !== len) return null;
+  if (s[0] !== CODE_VERSION) return null;
+  if (pruefZeichen(s.slice(0, -1)) !== s[s.length - 1]) return null;
+  var wert = 0n;
+  for (var i = 1; i < s.length - 1; i++) {
+    var c = ZEICHEN.indexOf(s[i]);
+    if (c < 0) return null;
+    wert = wert * 32n + BigInt(c);
+  }
+  var T = zustandsTabellen(), antworten = {};
+  for (var k = 0; k < INSELN.length; k++) {
+    var idx = Number(wert % T[k].anzahl);
+    wert /= T[k].anzahl;
+    var z = T[k].liste[idx];
+    if (z.length) antworten[INSELN[k].id] = z.slice();
+  }
+  if (wert !== 0n) return null;
+  return antworten;
+}
+
+/* Ablauf der Mathe-Inselreise: Start, Karte, Aufgaben, Pause-Code, Auswertung. Nichts verlässt das Gerät. */
+(function () {
+  var SPEICHER = 'mathe-inselreise-v1';
+  var STUFE_NAME = { l1: 'leicht', l2a: 'mittel', l2b: 'mittel, 2. Versuch', l3: 'schwer' };
+  var STERNE = { 4: 3, 3: 2, 2: 2, 1: 1, 0: 1 };
+  var AMPEL = {
+    4: ['sicher', '#3aa56b'], 3: ['Grundlagen sicher', '#9ccc3b'], 2: ['unsicher', '#f4c430'],
+    1: ['Lücke', '#f29b38'], 0: ['große Lücke', '#e0484d'], '-1': ['nicht bearbeitet', '#c3ccd6']
+  };
+
+  var st = laden();
+  var jetzt = null; // { insel, wahl, eingabe, t0 }
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fmt(s) { return String(s || '').replace(/\{(-?\d+)\/(\d+)\}/g, '<span class="br"><span>$1</span><span>$2</span></span>'); }
+  function ohneMarkup(s) { return String(s || '').replace(/\{(-?\d+)\/(\d+)\}/g, '$1/$2'); }
+
+  function laden() {
+    try { var s = JSON.parse(localStorage.getItem(SPEICHER)); if (s && s.a) return s; } catch (e) { }
+    return null;
+  }
+  function speichern() { try { localStorage.setItem(SPEICHER, JSON.stringify(st)); } catch (e) { } }
+  function neu(kuerzel, antworten) {
+    st = { k: kuerzel || '', a: antworten || {}, roh: {}, zeit: {}, t0: Date.now() };
+    speichern();
+  }
+  function insel(id) { for (var i = 0; i < INSELN.length; i++) if (INSELN[i].id === id) return INSELN[i]; }
+  function anzahlFertig(a) { return INSELN.filter(function (i) { return inselFertig(a[i.id]); }).length; }
+  function sterneGesamt(a) {
+    return INSELN.reduce(function (s, i) { var k = inselStufe(a[i.id]); return s + (k >= 0 ? STERNE[k] : 0); }, 0);
+  }
+  function vorschlag() {
+    for (var i = 0; i < INSELN.length; i++) if (!inselFertig(st.a[INSELN[i].id])) return i;
+    return -1;
+  }
+
+  function zeige(id) {
+    ['start', 'karte', 'aufgabe', 'lehrkraft'].forEach(function (s) { $(s).hidden = s !== id; });
+    window.scrollTo(0, 0);
+  }
+  function fenster(html) { $('fenster').innerHTML = html; $('schicht').hidden = false; }
+  function fensterZu() { $('schicht').hidden = true; }
+
+  /* ---------- Start ---------- */
+  function startZeigen() {
+    var box = $('startKnoepfe'), weiter = st && anzahlFertig(st.a) > 0 || (st && Object.keys(st.a).length);
+    if (weiter) {
+      box.innerHTML = '<button class="knopf haupt" id="weiterReisen">Weiter reisen ➜</button>' +
+        '<button class="knopf hell" id="neuStarten">Neu starten</button>';
+      $('weiterReisen').onclick = karteZeigen;
+      $('neuStarten').onclick = function () {
+        fenster('<h2>Wirklich neu starten?</h2><p>Dann ist alles weg, was du schon gemacht hast.</p>' +
+          '<div class="knopfreihe"><button class="knopf hell" id="neinNeu">Nein</button><button class="knopf" id="jaNeu">Ja, neu starten</button></div>');
+        $('neinNeu').onclick = fensterZu;
+        $('jaNeu').onclick = function () { fensterZu(); localStorage.removeItem(SPEICHER); st = null; startZeigen(); };
+      };
+    } else {
+      box.innerHTML = '<div style="width:100%"><div class="feld-kuerzel"><label for="kuerzel">Dein Kürzel (zum Beispiel A.B.):</label>' +
+        '<input id="kuerzel" maxlength="8" autocomplete="off"></div></div>' +
+        '<button class="knopf haupt" id="losGehts">Reise starten ⛵</button>';
+      $('losGehts').onclick = function () { neu($('kuerzel').value.trim()); karteZeigen(); };
+    }
+    zeige('start');
+  }
+  $('codeLos').onclick = function () {
+    var a = codeLesen($('codeEingabe').value);
+    if (!a) { $('codeMeldung').textContent = 'Der Code stimmt nicht. Bitte genau prüfen.'; return; }
+    $('codeMeldung').textContent = '';
+    var k = st ? st.k : '';
+    neu(k, a);
+    karteZeigen();
+  };
+
+  /* ---------- Karte ---------- */
+  function pos(i) {
+    var row = Math.floor(i / 7), col = i % 7;
+    if (row === 1) col = 6 - col;
+    return [95 + col * 135, 115 + row * 205 + (col % 2 ? 34 : -6)];
+  }
+  var SAND = { 5: '#f6e3b0', 6: '#f8d9a6', 7: '#f3cdb4' };
+  var GRUEN = { 5: '#5fb36b', 6: '#4fa88a', 7: '#7bb24f' };
+
+  function karteZeigen() {
+    if (!st) { startZeigen(); return; }
+    var fertig = anzahlFertig(st.a), vor = vorschlag();
+    $('standInseln').textContent = '🏝️ ' + fertig + ' von ' + INSELN.length + ' Inseln';
+    $('standSterne').textContent = '⭐ ' + sterneGesamt(st.a);
+    var s = '<svg viewBox="0 0 1000 660" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Karte mit Inseln">';
+    for (var w = 0; w < 26; w++) {
+      var wx = (w * 173) % 980 + 10, wy = (w * 97) % 620 + 20;
+      s += '<path d="M' + wx + ' ' + wy + ' q8 -6 16 0 t16 0" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2.5" stroke-linecap="round"/>';
+    }
+    var d = '';
+    INSELN.forEach(function (_, i) {
+      var p = pos(i);
+      if (i === 0) d += 'M' + p[0] + ' ' + p[1];
+      else { var q = pos(i - 1); d += ' Q' + ((q[0] + p[0]) / 2 + (i % 2 ? 18 : -18)) + ' ' + ((q[1] + p[1]) / 2 + 26) + ' ' + p[0] + ' ' + p[1]; }
+    });
+    s += '<path d="' + d + '" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>';
+    INSELN.forEach(function (ins, i) {
+      var p = pos(i), a = st.a[ins.id], k = inselStufe(a), offen = a && a.length && k < 0;
+      var cls = 'insel' + (k >= 0 ? ' fertig' : '');
+      s += '<g class="' + cls + '" data-i="' + i + '" tabindex="0" role="button" aria-label="' + esc(ins.name) + '" transform="translate(' + p[0] + ' ' + p[1] + ')">';
+      if (i === vor) s += '<ellipse class="ring" rx="68" ry="52"/>';
+      s += '<ellipse class="sand" rx="58" ry="42" fill="' + SAND[ins.kl] + '" stroke="#e7c98c" stroke-width="2"/>';
+      s += '<ellipse rx="42" ry="28" cy="-6" fill="' + (k >= 0 ? GRUEN[ins.kl] : '#9fd39a') + '"/>';
+      s += '<text y="-4" font-size="34" text-anchor="middle" dominant-baseline="central">' + ins.icon + '</text>';
+      if (k >= 0) s += '<text x="40" y="-34" font-size="30" text-anchor="middle" dominant-baseline="central">🚩</text>';
+      if (offen) s += '<text x="40" y="-34" font-size="26" text-anchor="middle" dominant-baseline="central">⏳</text>';
+      var lw = Math.max(90, ins.name.length * 9.6 + 22);
+      s += '<rect x="' + (-lw / 2) + '" y="44" width="' + lw + '" height="28" rx="14" fill="rgba(255,255,255,.93)"/>';
+      s += '<text y="58" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#1d2a3a">' + esc(ins.name) + '</text>';
+      if (k >= 0) {
+        var n = STERNE[k], str = '';
+        for (var j = 0; j < 3; j++) str += j < n ? '★' : '☆';
+        s += '<text y="86" font-size="20" text-anchor="middle" dominant-baseline="central" fill="#ffd34d" stroke="#8a6d00" stroke-width=".6">' + str + '</text>';
+      }
+      s += '</g>';
+    });
+    if (vor >= 0) { var b = pos(vor); s += '<text x="' + (b[0] - 66) + '" y="' + (b[1] + 30) + '" font-size="40" text-anchor="middle" dominant-baseline="central">⛵</text>'; }
+    s += '</svg>';
+    $('meer').innerHTML = s;
+    $('kartenHinweis').textContent = vor < 0 ? 'Du hast alle Inseln besucht! 🎉' : 'Tippe auf eine Insel. Der Kreis zeigt die nächste Insel.';
+    Array.prototype.forEach.call(document.querySelectorAll('.insel'), function (g) {
+      var go = function () {
+        var ins = INSELN[+g.getAttribute('data-i')];
+        if (inselFertig(st.a[ins.id])) return;
+        inselStarten(ins);
+      };
+      g.addEventListener('click', go);
+      g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
+    zeige('karte');
+    if (vor < 0 && !st.endeGesehen) { st.endeGesehen = true; speichern(); endeZeigen(); }
+  }
+
+  $('pauseKnopf').onclick = function () {
+    fenster('<h2>⏸️ Pause</h2><p>Das ist dein Code. Schreib ihn auf oder mach ein Foto.<br>Mit dem Code kannst du später weitermachen.</p>' +
+      '<div class="code">' + codeAus(st.a) + '</div>' +
+      '<div class="knopfreihe"><button class="knopf haupt" id="pauseWeiter">Weiter reisen ➜</button></div>');
+    $('pauseWeiter').onclick = fensterZu;
+  };
+
+  function endeZeigen() {
+    fenster('<div class="logo">🎉🏝️🎉</div><h2>Super! Du hast alle Inseln besucht.</h2>' +
+      '<p>Du hast <b>' + sterneGesamt(st.a) + ' Sterne</b> gesammelt. Danke!</p>' +
+      '<p>Zeige diesen Code deiner Lehrerin oder deinem Lehrer:</p><div class="code">' + codeAus(st.a) + '</div>' +
+      '<div class="knopfreihe"><button class="knopf" id="endeZu">OK</button></div>');
+    $('endeZu').onclick = fensterZu;
+  }
+
+  /* ---------- Aufgaben ---------- */
+  function inselStarten(ins) {
+    jetzt = { insel: ins, t0: Date.now() };
+    aufgabeZeigen();
+    zeige('aufgabe');
+  }
+
+  function aufgabeZeigen() {
+    var ins = jetzt.insel, a = st.a[ins.id] || [], stufe = naechsteStufe(a), it = ins.items[stufe];
+    jetzt.stufe = stufe; jetzt.item = it; jetzt.wahl = null; jetzt.eingabe = '';
+    $('inselName').textContent = ins.icon + ' ' + ins.name;
+    var pk = '';
+    var gesamt = Math.max(2, a.length + 1);
+    for (var i = 0; i < gesamt; i++) pk += '<i class="' + (i <= a.length ? 'an' : '') + '"></i>';
+    $('schritte').innerHTML = pk;
+    $('frage').innerHTML = fmt(it.frage);
+    $('bildfeld').innerHTML = it.bild || '';
+    $('mathe').innerHTML = fmt(it.math || '');
+    var karte = $('aufgabenKarte');
+    karte.style.animation = 'none'; void karte.offsetWidth; karte.style.animation = '';
+    if (it.typ === 'wahl') wahlZeigen(it); else tastenZeigen(it);
+    $('weiter').disabled = true;
+  }
+
+  function mischen(it, n) { // feste, aber nicht sortierte Reihenfolge
+    var h = 0, s = (jetzt.insel.id + jetzt.stufe);
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    var idx = []; for (i = 0; i < n; i++) idx.push(i);
+    for (i = n - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; var j = h % (i + 1); var t = idx[i]; idx[i] = idx[j]; idx[j] = t; }
+    return idx;
+  }
+
+  function wahlZeigen(it) {
+    var mitBild = it.optionen.some(function (o) { return o.b; });
+    var h = '<div class="wahl' + (mitBild ? ' vier' : '') + '">';
+    mischen(it, it.optionen.length).forEach(function (k) {
+      var o = it.optionen[k];
+      h += '<button class="option" data-k="' + k + '">' + (o.b || fmt(o.t)) + '</button>';
+    });
+    $('antwortFeld').innerHTML = h + '</div>';
+    Array.prototype.forEach.call(document.querySelectorAll('.option'), function (b) {
+      b.onclick = function () {
+        Array.prototype.forEach.call(document.querySelectorAll('.option'), function (x) { x.classList.remove('gewaehlt'); });
+        b.classList.add('gewaehlt');
+        jetzt.wahl = +b.getAttribute('data-k');
+        $('weiter').disabled = false;
+      };
+    });
+  }
+
+  function tastenZeigen(it) {
+    var reihen = [['7', '8', '9', '⌫'], ['4', '5', '6', '−'], ['1', '2', '3', ','], ['0', '.', it.bruch ? '/' : '', it.prozentOk ? '%' : '']];
+    var h = '<div class="eingabe">' + (it.vor ? '<span>' + esc(it.vor) + '</span>' : '') +
+      '<div class="anzeige leer" id="anzeige" aria-live="polite"></div>' + (it.einheit ? '<span>' + esc(it.einheit) + '</span>' : '') + '</div>';
+    h += '<div class="tasten">';
+    reihen.forEach(function (r) {
+      r.forEach(function (t) {
+        h += '<button class="taste' + (t === '⌫' ? ' weg' : '') + (t === '' ? ' leer' : '') + '" data-t="' + t + '"' +
+          (t === '⌫' ? ' aria-label="löschen"' : '') + (t === '/' ? ' aria-label="Bruchstrich"' : '') + '>' + t + '</button>';
+      });
+    });
+    h += '</div><p class="meldung" id="eingabeMeldung"></p>';
+    $('antwortFeld').innerHTML = h;
+    Array.prototype.forEach.call(document.querySelectorAll('.taste'), function (b) {
+      b.onclick = function () { taste(b.getAttribute('data-t')); };
+    });
+  }
+
+  function taste(t) {
+    if (!jetzt || !jetzt.item || jetzt.item.typ !== 'zahl') return;
+    var e = jetzt.eingabe;
+    if (t === '⌫') e = e.slice(0, -1);
+    else if (t === '−' || t === '-') { if (e === '') e = '−'; else if (/[\/:]$/.test(e)) e += '−'; }
+    else if (e.length < 14) e += t;
+    jetzt.eingabe = e;
+    var an = $('anzeige');
+    an.textContent = e;
+    an.classList.toggle('leer', e === '');
+    $('eingabeMeldung').textContent = '';
+    $('weiter').disabled = !/\d/.test(e);
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if ($('aufgabe').hidden || !$('schicht').hidden || !jetzt || !jetzt.item) return;
+    if (jetzt.item.typ !== 'zahl') return;
+    if (/^[0-9.,\/%-]$/.test(e.key)) {
+      if ((e.key === '/' && !jetzt.item.bruch) || (e.key === '%' && !jetzt.item.prozentOk)) return;
+      taste(e.key); e.preventDefault();
+    } else if (e.key === 'Backspace') { taste('⌫'); e.preventDefault(); }
+    else if (e.key === 'Enter' && !$('weiter').disabled) { $('weiter').click(); }
+  });
+
+  $('weiter').onclick = function () {
+    var it = jetzt.item, erg, roh;
+    if (it.typ === 'wahl') {
+      if (jetzt.wahl == null) return;
+      var o = it.optionen[jetzt.wahl];
+      erg = o.ok ? 0 : ergebnisZahl(it, o.f);
+      roh = o.t ? ohneMarkup(o.t) : 'Bild ' + (jetzt.wahl + 1);
+    } else {
+      erg = pruefeZahl(it, jetzt.eingabe);
+      if (erg < 0) { $('eingabeMeldung').textContent = 'Das kann ich nicht lesen. Bitte nur eine Zahl.'; return; }
+      roh = jetzt.eingabe;
+    }
+    antworten(erg, roh);
+  };
+  $('weissNicht').onclick = function () { antworten(1, '„Kenne ich nicht“'); };
+  $('zurKarte').onclick = function () { zeitBuchen(); karteZeigen(); };
+
+  function zeitBuchen() {
+    if (!jetzt) return;
+    var id = jetzt.insel.id;
+    st.zeit[id] = (st.zeit[id] || 0) + Math.min(Date.now() - jetzt.t0, 15 * 60000);
+    jetzt.t0 = Date.now();
+    speichern();
+  }
+
+  function antworten(erg, roh) {
+    var id = jetzt.insel.id;
+    (st.a[id] = st.a[id] || []).push(erg);
+    (st.roh[id] = st.roh[id] || []).push(roh);
+    zeitBuchen();
+    if (inselFertig(st.a[id])) inselEnde(jetzt.insel);
+    else aufgabeZeigen();
+  }
+
+  function inselEnde(ins) {
+    var k = inselStufe(st.a[ins.id]), n = STERNE[k], str = '';
+    for (var j = 0; j < 3; j++) str += '<span class="' + (j < n ? '' : 'aus') + '">⭐</span>';
+    var lob = n === 3 ? 'Super gemacht!' : n === 2 ? 'Gut gemacht!' : 'Danke! Weiter geht’s.';
+    fenster('<div class="logo">' + ins.icon + '</div><h2>Insel „' + esc(ins.name) + '“ geschafft!</h2>' +
+      '<div class="sterne">' + str + '</div><p class="gross">' + lob + '</p>' +
+      '<div class="knopfreihe"><button class="knopf haupt" id="zurKarteEnde">Zur Karte 🗺️</button></div>');
+    $('zurKarteEnde').onclick = function () { fensterZu(); jetzt = null; karteZeigen(); };
+  }
+
+  /* ---------- Lehrkraft ---------- */
+  var lehrDaten = null;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-lehrkraft]'), function (b) { b.onclick = lehrZeigen; });
+  function lehrZeigen() {
+    $('lehrMeldung').textContent = '';
+    if (st && Object.keys(st.a).length) { lehrDaten = { a: st.a, roh: st.roh, zeit: st.zeit, k: st.k, quelle: 'Gerät' }; berichtBauen(); }
+    else { $('bericht').innerHTML = ''; $('lehrMeldung').textContent = 'Auf diesem Gerät gibt es noch keine Ergebnisse. Bitte den Code eingeben.'; }
+    zeige('lehrkraft');
+  }
+  $('lehrZurueck').onclick = function () { if (st) karteZeigen(); else startZeigen(); };
+  $('lehrDrucken').onclick = function () { window.print(); };
+  $('lehrAuswerten').onclick = function () {
+    var a = codeLesen($('lehrCode').value);
+    if (!a) { $('lehrMeldung').textContent = 'Der Code ist ungültig (Tippfehler?).'; return; }
+    $('lehrMeldung').textContent = '';
+    lehrDaten = { a: a, roh: {}, zeit: {}, k: '', quelle: 'Code' };
+    berichtBauen();
+  };
+
+  function ampel(k) { var x = AMPEL[k]; return '<span class="ampel" style="--c:' + x[1] + '">' + x[0] + '</span>'; }
+  function nurWeissNicht(a) { return a && a.length && a.every(function (e) { return e === 1; }); }
+
+  function berichtBauen() {
+    var D = lehrDaten, a = D.a, heute = new Date().toLocaleDateString('de-DE');
+    var stufen = {}; INSELN.forEach(function (i) { stufen[i.id] = inselStufe(a[i.id]); });
+    var h = '<h1>Mathe-Inselreise · Auswertung</h1>';
+    h += '<p class="meta">' + (D.k ? 'Kürzel: <b>' + esc(D.k) + '</b> · ' : '') + 'Stand: ' + heute +
+      ' · bearbeitet: ' + anzahlFertig(a) + ' von ' + INSELN.length + ' Themen · Code: ' + codeAus(a) + '</p>';
+
+    // Einschätzung je Klasse
+    var proKl = {}, ein = [];
+    [5, 6, 7].forEach(function (kl) {
+      var T = INSELN.filter(function (i) { return i.kl === kl; });
+      var done = T.filter(function (i) { return stufen[i.id] >= 0; });
+      var sicher = done.filter(function (i) { return stufen[i.id] >= 3; });
+      var luecken = done.filter(function (i) { return stufen[i.id] <= 1; });
+      proKl[kl] = { n: T.length, done: done.length, sicher: sicher.length };
+      var satz = '<b>Klasse ' + kl + ':</b> ' + sicher.length + ' von ' + done.length + ' bearbeiteten Themen sicher.';
+      if (luecken.length) satz += ' Lücken: ' + luecken.map(function (i) { return i.name; }).join(', ') + '.';
+      if (done.length < T.length) satz += ' <span class="klein-leise">(' + (T.length - done.length) + ' noch nicht bearbeitet)</span>';
+      ein.push('<p>' + satz + '</p>');
+    });
+    var bis = 0;
+    for (var kl = 5; kl <= 7; kl++) { var p = proKl[kl]; if (p.done && p.sicher / p.done >= 0.75) bis = kl; else break; }
+    var gesamt;
+    if (anzahlFertig(a) === 0) gesamt = 'Noch keine Insel abgeschlossen.';
+    else if (bis === 7) gesamt = 'Die Grundlagen aus Klasse 5 bis 7 sind überwiegend vorhanden. Gezielt wiederholen sollte man nur die Themen unten.';
+    else if (bis === 6) gesamt = 'Die Grundlagen aus Klasse 5 und 6 sind überwiegend vorhanden. Bei den Themen aus Klasse 7 gibt es mehrere Lücken.';
+    else if (bis === 5) gesamt = 'Die Themen aus Klasse 5 sind überwiegend sicher. Ab Klasse 6 gibt es mehrere Lücken.';
+    else gesamt = 'Schon bei Themen aus Klasse 5 gibt es mehrere Lücken. Die Förderung sollte dort beginnen.';
+    var unbek = INSELN.filter(function (i) { return nurWeissNicht(a[i.id]); });
+    h += '<div class="einschaetzung"><p><b>Einschätzung:</b> ' + gesamt + '</p>' + ein.join('');
+    if (unbek.length) h += '<p>Bei <b>' + unbek.map(function (i) { return i.name; }).join(', ') + '</b> kam nur „Kenne ich nicht“. ' +
+      'Diese Themen wurden vielleicht nie unterrichtet, oder die Begriffe sind unbekannt.</p>';
+    h += '</div>';
+
+    // Empfehlungen
+    function fehlerVon(ins) {
+      var L = [], aa = a[ins.id] || [], fol = stufenFolge(aa);
+      aa.forEach(function (e, j) { var kk = kennungAus(ins.items[fol[j]], e); if (kk && kk !== 'sonst' && L.indexOf(FEHLER[kk]) < 0) L.push(FEHLER[kk]); });
+      return L;
+    }
+    function liste(filter, titel, text) {
+      var T = INSELN.filter(function (i) { return filter(stufen[i.id]); });
+      if (!T.length) return '';
+      var s = '<h2>' + titel + '</h2><p class="klein-leise">' + text + '</p><ol>';
+      T.forEach(function (i) {
+        var f = fehlerVon(i);
+        s += '<li><b>' + esc(i.lname) + '</b> <span class="klein-leise">(Kl. ' + i.kl + ', SiLP ' + i.uv + ')</span> ' + ampel(stufen[i.id]) +
+          '<br>Wiederholen: ' + esc(i.tipp) + (f.length ? '<br><span class="klein-leise">Beobachtet: ' + esc(f.join('; ')) + '</span>' : '') + '</li>';
+      });
+      return s + '</ol>';
+    }
+    h += liste(function (k) { return k === 0 || k === 1; }, 'Zuerst wiederholen', 'Hier fehlen Grundlagen. Reihenfolge wie im Lehrplan; frühere Themen zuerst.');
+    h += liste(function (k) { return k === 2 || k === 3; }, 'Festigen', 'Grundlagen sind da, aber noch nicht sicher oder nicht auf schwerem Niveau.');
+
+    // Übersicht
+    h += '<h2>Übersicht aller Themen</h2><table><thead><tr><th>Thema</th><th>Ergebnis</th><th>Aufgaben (Stufe: Aufgabe → Antwort)</th></tr></thead><tbody>';
+    var letzteKl = 0;
+    INSELN.forEach(function (ins) {
+      if (ins.kl !== letzteKl) { letzteKl = ins.kl; h += '<tr><th colspan="3" style="padding-top:14px">Klasse ' + ins.kl + '</th></tr>'; }
+      var aa = a[ins.id] || [], fol = stufenFolge(aa), roh = (D.roh || {})[ins.id] || [], zeilen = '';
+      aa.forEach(function (e, j) {
+        var it = ins.items[fol[j]];
+        var zeichen = e === 0 ? '<span class="ok">✓</span>' : e === 1 ? '<span class="weissn">?</span>' : '<span class="nein">✗</span>';
+        var kk = kennungAus(it, e), info = '';
+        if (roh[j] != null && e !== 1) info += ' „' + esc(roh[j]) + '“';
+        if (e === 1) info += ' kenne ich nicht';
+        if (kk && kk !== 'sonst') info += ' – ' + esc(FEHLER[kk]);
+        zeilen += '<div>' + zeichen + ' <i>' + STUFE_NAME[fol[j]] + ':</i> ' + esc(it.kurz) + info + '</div>';
+      });
+      var min = D.zeit && D.zeit[ins.id] ? ' · ' + Math.max(1, Math.round(D.zeit[ins.id] / 60000)) + ' min' : '';
+      h += '<tr><td><b>' + esc(ins.name) + '</b><br><span class="klein-leise">' + esc(ins.lname) + ' · SiLP ' + ins.uv + min + '</span></td>' +
+        '<td>' + ampel(stufen[ins.id]) + '</td><td class="aufg">' + (zeilen || '<span class="klein-leise">–</span>') + '</td></tr>';
+    });
+    h += '</tbody></table>';
+
+    h += '<h2>So ist die Auswertung zu lesen</h2><p class="klein-leise">Jedes Thema beginnt mit einer mittleren Aufgabe. Ist sie richtig, folgt eine schwere; sonst eine leichte und danach eine zweite mittlere. ' +
+      ampel(4) + ' mittel und schwer gelöst · ' + ampel(3) + ' mittel gelöst, schwer nicht · ' + ampel(2) + ' mittel erst im 2. Versuch · ' +
+      ampel(1) + ' nur leicht gelöst · ' + ampel(0) + ' auch leicht nicht gelöst.</p>' +
+      '<p class="klein-leise">Je Thema gibt es nur 2 bis 3 Aufgaben. Die Auswertung ist eine Momentaufnahme und ersetzt kein Gespräch. ' +
+      'Sprachprobleme können zu „Kenne ich nicht“ führen, obwohl der Inhalt bekannt ist. Andere Schreibweisen (Punkt statt Komma, Bruch statt Dezimalzahl, Prozent) werden als richtig gewertet.' +
+      (D.quelle === 'Code' ? ' Aus dem Code lassen sich die Ergebnisse und erkannten Fehler lesen, nicht aber die genauen Eingaben und Zeiten.' : '') + '</p>';
+    $('bericht').innerHTML = h;
+  }
+
+  /* ---------- Start ---------- */
+  $('schicht').addEventListener('click', function (e) { if (e.target === $('schicht') && $('fenster').querySelector('#pauseWeiter')) fensterZu(); });
+  if (/[?&#]lehrkraft/.test(location.href)) lehrZeigen();
+  else if (st && Object.keys(st.a).length) startZeigen();
+  else startZeigen();
+})();
+
+</script>
+<!-- rechtliches --><style>.erik-recht{font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center;padding:18px 12px 22px;opacity:.75}.erik-recht a{color:inherit}@media print{.erik-recht{display:none}}</style><footer class="erik-recht"><a href="https://dm-pkg.de/impressum.html">Impressum</a> · <a href="https://dm-pkg.de/datenschutz.html">Datenschutz</a></footer><!-- /rechtliches -->
+</body>
+</html>
